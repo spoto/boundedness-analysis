@@ -1,7 +1,7 @@
 \section{Implementation}\label{sec:implementation}
 %
 Our Java implementation of the boundedness analysis is
-freely available, with instructions online\footnote{\url{https://github.com/spoto/boundedness-analysis/blob/wtsc27/README.md}}
+freely available, with instructions online\footnote{\url{https://github.com/...anonymous.../boundedness-analysis/tree/wtsc27/README.md}}
 to run and verify
 the experiments in this paper. It issues a warning in \<Ponzi1> and \<Lottery1>
 and none in \<Ponzi2> and \<Lottery2>, as expected.
@@ -13,7 +13,7 @@ tool accessible through a web interface\footnote{\url{https://costa.fdi.ucm.es/g
 Boundedness and gas cost analysis are different but have an intersection:
 if a method has constant gas cost, all iterations inside it must be bounded.
 GASTAP analyzes Solidity, hence we translated our
-examples\footnote{\url{https://github.com/spoto/boundedness-analysis/tree/wtsc27/contracts}}.
+examples\footnote{\url{https://github.com/...anonymous.../boundedness-analysis/tree/wtsc27/contracts}}.
 Since Solidity has no \<removeFirst()> method, the translation
 of \<Ponzi2> (Fig.~\ref{fig:ponzi2})
 uses an extra variable \<start> to refer to the valid portion of \<investors>.
