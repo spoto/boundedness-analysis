@@ -52,7 +52,7 @@ $\pi$ \emph{survives} the side-effect.
   The path \<amount> has type \<int>, hence it survives $\{\<Contract>\}$.
   In Fig.~\ref{fig:lottery1}, at line~\ref{lottery1:expand}, the path
   \<this.rounds> has type \<List<Round\texttt{>}> hence it survives
-  $\{\<TicketBatchSale>\}$, since \<Contract> and \<TicketBatchSale> have no
+  $\{\<TicketBatchSale>\}$, since \<Round> and \<TicketBatchSale> have no
   shared subtype. But \<List<Round\texttt{>}> does not survive $\{\<Object>\}$ nor
   $\{\<TicketBatchSale>,\<Object>\}$: just take $t'=\<Round>$ and $t''=\<Object>$
   and observe that \<Round> is subtype of \<Object>.
@@ -254,7 +254,7 @@ For each method with body $\com$ at program point $p_{\|start|}$, the analysis s
 of the method: nothing is known there about the size of the lists)
 and computes all possible derivations from there.
 Whenever a configuration $\pair{p}{\|bo|}$ is reached, the analysis updates
-$\beta$ as $\beta(p):=\beta(b)\sqcup\|bo|$.
+$\beta$ as $\beta(p):=\beta(p)\sqcup\|bo|$.
 If $\beta(p)$ changed, the derivation continues
 with $\beta(p)$. Otherwise, it stops. At the end,
 $\beta$ is the boundedness analysis.
@@ -269,10 +269,19 @@ components of the methods \wrt the calling relation (who calls whom). This allow
 the approximation of the call to constructors with
 a limited form of interprocedural analysis, by
 propagating the approximation at the end of the constructors into the caller, upon renaming. Namely, the
-$\|assign|$ function from Def.~\ref{def:improvement} considers a further case now:
+$\|assign|$ function from Def.~\ref{def:improvement} considers a further case now, that transfers
+constraints on paths rooted at \<this>:
 %
 \[
-\|assign|(\|bo|,\assign{\pi}{\new{\mathtt{C}}{\ldots}})=\|bo|^{-\pi}\cup\{\size{\pi}\le n\mid\size{\<this>}\le n\in\beta(r)\}
+\|assign|(\|bo|,\assign{\pi}{\new{\mathtt{C}}{\ldots}})=
+\|bo|^{-\pi}\cup\left\{\begin{array}{c}
+\pi'[\<this>\mapsto\pi]\\
+\quad\size{}\le n
+\end{array}\left|
+\begin{array}{l}
+\size{\pi'}\le n\in\beta(r)\\
+\pi'\text{ is rooted at }\<this>
+\end{array}\right.\right\}
 \]
 if the assignment and the constructor of \<C> are in distinct components and $r$ is the program
 point of the \<return> instruction of the constructor. This occurs, for instance, at
@@ -429,8 +438,8 @@ This information is used to warn about boundedness bugs.
   For the same reason, in \<Lottery2> (Fig.~\ref{fig:lottery2}),
   not all lists of \<Round> are bounded but all lists of \<TicketBatchSale>
   are bounded, since the only \<push> that operates on the latter
-  is in \<buy()>, it works on $\<last.sale>\in\paths$ and
-  the boundedness state there is $\{\size{\mathtt{last.sale}}\le 4999\}$
+  is in \<buy()>, it works on $\<last.sales>\in\paths$ and
+  the boundedness state there is $\{\size{\mathtt{last.sales}}\le 4999\}$
   (Fig.~\ref{fig:boundedness_lottery2}). 
 \end{example}
 %
@@ -458,8 +467,17 @@ This information is used to warn about boundedness bugs.
   (Ex.~\ref{ex:bounded_lists}). This is exactly
   as foreseen in Sec.~\ref{sec:examples}.
 \end{example}
+
+%Our analysis still misses a proof of correctness. When this will be available,
+%the following result is expected to hold.
 %
-Nevertheless, since boundedness is undecidable,
+%\begin{proposition}[Correctness]\label{prop:correctness}
+%  For each $\for{v}{\exp}{\com}$ in the program, if our analysis issues no warning there,
+%  then a maximal size exists there for the container in $\exp$,
+%  valid for all possible executions of the program.
+%\end{proposition}
+
+Since boundedness is undecidable,
 our analysis must be imprecise sometime. For instance, by replacing, in Fig.~\ref{fig:ponzi2},
 the \<while> at line~\ref{ponzi2:require_limit} with an \<if>, the contract
 still has no boundedness issue, since the length of \<investors> can

@@ -1,0 +1,94 @@
+\section*{Edits performed to answer the reviewers' comments}
+
+\newcommand{\boxedreply}[1]{\mbox{}\\\noindent
+\begin{tikzpicture}
+  \draw node[draw=black,fill=black!10,rounded corners,inner sep=2ex,text width=\textwidth*0.9] {
+    {#1}
+    };
+\end{tikzpicture}}
+
+\subsection*{Reviewer~1}
+
+My reservations fall into four main concerns and two lesser points. First, the paper claims more than it shows. Section 6 calls the analysis sound, yet it lists the concrete semantics and the correctness proof as future work. The many definitions therefore specify an algorithm without establishing that it is correct, apart from a proof that the analysis always terminates.
+Second, coverage is incomplete. Warnings are issued only at for ... in loops (Definition 11), so an index-based while loop over an unbounded list passes silently. This matters because Solidity offers only index-based loops. Implicit iteration is missed as well, such as the storage array reset that caused the GovernMental failure in 2016.
+
+Third, the analysis depends on assumptions about external calls that the paper does not state. The receive rule keeps all bounds, which is justified only if a payment cannot call back into the contract (reentrancy). That holds in Takamaka, where receive is final, but not in Solidity, where a payment made with call runs the payee's code. Where it can, the recorded numeric bounds may be false, even if the list remains bounded. The fix would be to treat a payment like a call to any of the contract's public methods, since a reentrant callback might run any of them. The analysis would then forget the size bounds on every list those methods can grow. This has a cost: in Ponzi2 the cap of 100 on investors would be forgotten inside the payment loop, so the example would no longer verify.
+
+Ordinary calls, however, have a weakness of their own. When a contract calls a method on another object, the analysis finds every version of that method in the program and assumes one of them will run. On a public blockchain this is not guaranteed. The object may belong to a contract deployed later, whose version of the method the analysis never saw, and that version could add to the contract's lists.
+
+Fourth, the paper does not engage with related work. Section 5 says the authors know of no other boundedness analysis. MadMax [7] is cited but not compared, although it detects unbounded iteration over storage that users can grow and was evaluated on all deployed Ethereum contracts.
+
+Two further points would strengthen an extended version. The first is that precision and evaluation are untested on real code. Lists are distinguished only by element type, and real contracts mostly hold lists of addresses and integers, so one unbounded list would trigger warnings on all of them. For example, if Ponzi2 also kept an unbounded but never iterated list of donors, of type List<Contract>, the loop over the capped investors list would be flagged. The evaluation consists of four toy contracts with no false-positive data.
+
+The second is that the lottery attack in Section 2 is overstated. Being "sure to win" requires retryable randomness, control of the earliest sales, as many as one transaction's gas can scan, and gas costs that are low relative to the ticket price. Denial of service is the more robust consequence of the bug.
+
+The topic is interesting and suits a workshop. The weaknesses lie in the claims rather than the idea, and they can be fixed in the final version. I therefore recommend acceptance, provided the authors address the first four concerns above: state the intended soundness property as a conjecture and remove the claim in Section 6; state the scope and assumptions it depends on; and drop the novelty claim or reconcile it with MadMax [7]. The last two concerns are recommendations for an extended version.
+
+Some minor corrections, in page order:
+\begin{itemize}
+\item Example 1 confuses investor and investors.
+\item Example 3 should say Round, not Contract.
+\item Section 4, fixpoint description: "$\beta$(b)" should be "$\beta$(p)".
+\item The constructor case of assign should transfer constraints on paths rooted at this, not this.size().
+\item Example 5 writes last.sale.
+\item Reference [4]: the October 2025 book with these authors is the second edition, not the first.
+\item Fig. 12: the field-assignment rule repeats se(exp2), and the removeFirst rule has a stray exp2.
+\end{itemize}
+
+\boxedreply{All the above minor corrections have been applied.}
+
+I would also ask the authors the following questions:
+1.  Do the Solidity translations in Section 5 iterate with index-based loops, and if so, does the prototype flag them? For example, would a while loop over investors in Ponzi1 be flagged?
+2.  What does MadMax report on the four examples?
+3.  Why not target Solidity directly, and what would index loops and payment callbacks require?
+
+\subsection*{Reviewer~2}
+
+The authors intend the algorithm to be sound (though have not yet proven so). The authors claim that soundness differentiates this work from previous work (MadMax). The paper shows an implementation gives correct results for several examples written in a special language. Especially, the algorithm correctly shows negative for examples with unbounded lists that do not cause unbounded execution.
+
+I think the main weakness of this work is the lack of empirical experiments on existing smart contract code. The proposed algorithm has some approximations that can be made more precise (for example, after assignments the algorithm forgets abstract interpretation about the assigned variable). Experiments would show which improvements can be the most beneficial. My sense is that evaluation of this algorithm on real examples would add much information to the current presentation of the algorithm.
+
+\subsection*{Reviewer~3}
+
+Authors study the problem of boundless lists and whether a tool can perform a static analysis on the code, and flag, whether certain lines of code are boundless. They have a few examples, like a Ponzi and Lottery, where the lists can grow indefinitely. They implement their examples in Solidity and Takamaka.
+
+Their solution does alert the programmer to the boundless iterations in their code. They compare it with GASSTAP that investigates code based on gas-usage. They highlight that after an update to GASSTAP, it actually got worse. The main point is that studying gas usage and whether there are unbounded loops are different problems.
+
+I'm mostly a weak reject as the result is fun, but it is not super-significant and I'm not confident in the discussion it will lead in the workshop.
+
+\boxedreply{We do not see how to improve the paper based on this review.}
+
+\subsection*{Reviewer~4}
+
+I was puzzled by conclusion section, though, which in the first paragraph claims "We provided a sound static boundedness analysis based on abstract interpretation" and then in the last paragraph of the section claims "We expect our analysis to be sound, as typical with abstract interpretation, but we still miss a concrete semantics and a proof of correctness for the abstract
+operations (Fig. 7), that remain as future work". I am not an expert of this area (as indicated by low confidence score), but my understanding is that soundness is actually not proved anywhere in the text. The only part of the main text that might be attempting it, Proposition 1, does not seem to be doing it.
+
+\subsection*{Reviewer~5}
+
+\textbf{Weaknesses}
+\begin{enumerate}
+\item The formalization is not sufficiently precise (for example, the concrete semantics of the smart contract language is not defined)
+\item The soundness claim is not supported by a correctness result (no statement and no proof).
+\item Grouping lists by element type can make warnings depend on unrelated lists.
+\item The evaluation is limited to two examples and their repairs, and the comparison with GASTAP is inconclusive.
+\item The link to the public anonymized github repository seems to be broken.
+  \boxedreply{That link has been disabled since access to it would immediately discover our identities,
+  while papers submitted at WTSC must be anonymized. It will be enabled for the camera-ready version.}
+\end{enumerate}
+
+The problem of establishing boundedness of the data structures used in smart contracts is relatively unexplored, even though historical examples of contracts with this vulnerability have been documented in literature. I find the problem well illustrated. In particular, the lottery example is effective, since it shows that the list of rounds can grow indefinitely while the size of the list traversed during a draw remains bounded. That said, even a finite bound could still exceed the transaction gas limit, so the guarantees offered by the analysis should be stated precisely.
+
+A primary concern is soundness of the analysis. Section 6 describes the analysis as sound, but later leaves the concrete semantics and correctness proof to future work.
+
+\boxedreply{We have removed the description of the analysis as sound and rephrased Sectin 6 as:
+``We provided a static boundedness analysis that we expect to be sound,
+as it is derived with the abstract interpretation methodology.
+Still, we miss a concrete semantics and a proof of
+correctness for the abstract operations (Fig.~\ref{fig:bo_derivations_commands}),
+that remain as future work.''}
+
+The main result I would expect is that the absence of a warning implies a uniform bound over all reachable states under arbitrary sequences of calls. Given the absence of such a theoretical result, I think that it would be better to relegate the formal definitions to the appendix, summarizing their key intuitions in the main text of the paper, and devote more space to expand the experimental validation and discuss limitations of the approach.
+
+The evaluation shows that the prototype handles the motivating examples. It gives little indication of how often the type-based approximation would produce false alarms in practice. The GASTAP comparison illustrates the difference between the two analysis objectives, but a symbolic gas bound alone says little about what a gas analysis could establish if given the relevant storage invariant.
+
+Overall, I would encourage the authors to revise the paper and resubmit it in the next round. A broader evaluation and a clear discussion of the limitations of the analysis would address my main concerns. A formal soundness proof can be left for future work.

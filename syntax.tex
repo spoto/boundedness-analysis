@@ -85,8 +85,8 @@ $p_{\|next|}$ is the \<for> command where the loop starts.
   it is, for instance,
   \begin{align*}
     \Pi(14)&=\<int eachInvestorGets = amount / investors.size()>\\
-    \Pi(15)&=\<for\ investors\ in\ investors\ investors.receive(eachInvestorGets)>\\
-    \Pi(16)&=\<investors.receive(eachInvestorGets)>
+    \Pi(15)&=\<for\ investor\ in\ investors\ investor.receive(eachInvestorGets)>\\
+    \Pi(16)&=\<investor.receive(eachInvestorGets)>
   \end{align*}
   and $14_{\|next|}=15$, $15_{\|next|}=18$, $16_{\|next|}=15$, $15_{\|inner|}=16$. Note that
   $19_{\|next|}$ refers to an implicit $\return$ command, for simplicity not shown in Fig.~\ref{fig:ponzi1}.

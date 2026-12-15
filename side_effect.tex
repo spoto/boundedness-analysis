@@ -46,11 +46,11 @@ An example of computation is reported later.
   \end{align*}
   \begin{align*}
     \sideeffect{\assign{v}{\exp}}&=\sideeffect{\exp}\\
-    \sideeffect{\assign{\field{\exp_1}{f}}{\exp_2}}&=\sideeffect{\exp_2}\cup\sideeffect{\exp_2}\\
+    \sideeffect{\assign{\field{\exp_1}{f}}{\exp_2}}&=\sideeffect{\exp_1}\cup\sideeffect{\exp_2}\\
     \sideeffect{\require{\exp_1}{\exp_2}}&=\sideeffect{\receive{\exp_1}{\exp_2}}=\sideeffect{\exp_1}\cup\sideeffect{\exp_2}\\
     \sideeffect{\push{\exp_1}{\exp_2}}&=\sideeffect{\exp_1}\cup\sideeffect{\exp_2}\cup
     \{t\mid\exp_1\text{ has type }\<List<>t\<\text{>}>\}\\
-    \sideeffect{\removeFirst{\exp_1}{\exp_2}}&=\sideeffect{\exp_1}\cup\sideeffect{\exp_2}\\
+    \sideeffect{\removeFirst{\exp}}&=\sideeffect{\exp}\\
     \sideeffect{\call{\exp_0}{m}{\exp_1,\ldots,\exp_n}}&=\bigcup_{j=1}^k I(C_j.m)\cup\bigcup_{i=0}^n\sideeffect{\exp_i}\\
     \noalign{\centering\text{where $C_1.m\cdots C_k.m$ are the methods possibly called here}}
     \sideeffect{\nop}&=\sideeffect{\return}=\varnothing\\
