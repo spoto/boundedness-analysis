@@ -7,8 +7,8 @@ the experiments in this paper. It issues a warning in \<Ponzi1> and \<Lottery1>
 and none in \<Ponzi2> and \<Lottery2>, as expected.
 
 It is possible to compare our results with those obtained with the \textsf{UnboundedMassOp}
-checker of MadMax~\cite{GrechKJBSS18}, that identifies iterations over arrays that can grow
-through a public function, in Solidity code. In that direction, the first step has been to translate
+checker of MadMax~\cite{GrechKJBSS18}, that identifies iterations over arrays that can grow arbitrarily
+through calls to a public function, in Solidity code. In that direction, the first step has been to translate
 our examples in Solidity\footnote{\url{https://github.com/...anonymous.../boundedness-analysis/tree/wtsc27/contracts}}.
 Since Solidity has no \<removeFirst()> method, the translation
 of \<Ponzi2> (Fig.~\ref{fig:ponzi2})
