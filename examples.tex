@@ -224,11 +224,14 @@ to the number of sales that that iteration can scan before running out of gas.
 Therefore, a sale has a chance to win the round only if it is among the first $X$
 sales of the round (thanks to the \<return> at line~\ref{lottery1:return}, that
 exits the loop). Therefore,
-an attacker might flood a new round with $X$ one-ticket sales and be sure to win
-the round, by repeatedly calling \<drawWinner()> until a
+an attacker might flood a new round with as many as possible
+one-ticket sales (up to $X$) and increase its chances of
+winning the round, by repeatedly calling \<drawWinner()> until a
 $\<numWinningTicket>\le X$ is drawn. Other players could be unaware of the bug and
 subsequently buy extra tickets without realizing that they have no chance to win and,
 by buying tickets, are only increasing the jackpot finally collected by the attacker.
+This attack is worthwhile only if gas costs are low relative to the jackpot.
+Moreover, this attack could lead to a denial of service in \<drawWinner()>.
 Note that also \<rounds> (line~\ref{lottery1:rounds}) is unbounded,
 but it is not iterated,
 hence its unboundedness is not problematic and a precise analyzer is expected to

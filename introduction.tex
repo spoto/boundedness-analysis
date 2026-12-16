@@ -30,9 +30,6 @@ servlets than like software
 for desktop computers. Their development requires careful analysis of their
 API and extensive use of defensive programming, to foresee all
 possible illegal uses.
-%Not surprisingly, many developers,
-%often unexperienced juniors,
-%got overwhelmed by this complexity. Bugs thrived. Money got lost.
 
 This paper focuses on a specific, frequent bug in smart contracts.
 Namely, these often store data in containers, such as lists,
@@ -43,7 +40,7 @@ If that happens, the iteration fails for gas exhaustion, which might block
 some contract functionality and, in some case,
 even lock money in the contract. This paper defines
 a static analysis that infers, automatically,
-a maximal size for iterated containers,
+a maximal size for explicitly iterated containers (without index-based loops),
 valid for all possible ways of calling the smart contract API.
 We call such containers \emph{bounded} and the proposed verification technique
 is consequently a \emph{boundedness analysis}.

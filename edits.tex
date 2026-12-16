@@ -1,5 +1,9 @@
 \section*{Edits performed to answer the reviewers' comments}
 
+We report below a detailed log and comments about the changes that we applied to
+paper for this resubmission. We think that the comments by the reviewers have
+been rather useful to improve the contents of the paper and avoid misunderstandings.
+
 \newcommand{\boxedreply}[1]{\mbox{}\\\noindent
 \begin{tikzpicture}
   \draw node[draw=black,fill=black!10,rounded corners,inner sep=2ex,text width=\textwidth*0.9] {
@@ -7,22 +11,100 @@
     };
 \end{tikzpicture}}
 
+\newcommand{\boxedreplymadmax}{
+\boxedreply{The reason was our failure in following the installation instructions for MadMax. We contacted their
+  authors for this resubmission,
+  who suggested that ``If you are determined to run MadMax, the top suggestion is to ask an AI agent''.
+  We followed their suggestion: ChatGT did quite some hammering but finally managed to compile MadMax in its internal workspace.
+  Sec.~\ref{sec:implementation} has been expanded now with the description of the results. Shortly: MadMax gives both imprecise
+  and unsound results on our four small examples.}}
+
 \subsection*{Reviewer~1}
 
 My reservations fall into four main concerns and two lesser points. First, the paper claims more than it shows. Section 6 calls the analysis sound, yet it lists the concrete semantics and the correctness proof as future work. The many definitions therefore specify an algorithm without establishing that it is correct, apart from a proof that the analysis always terminates.
+
+\boxedreply{We have removed the reference to the sound analysis and added soundness in Sec.~\ref{sec:discussion} as a limitation to fix in future work. Still, the use of the abstract interpretation methodology gives us good expectations about the correctness of the analysis. The comparison of our analysis with a tool such as MadMax, added in this resubmission, shows that MadMax yields
+imprecise and unsound results even on the simple examples as our paper, where our analysis yields perfect answers instead.}
+
 Second, coverage is incomplete. Warnings are issued only at for ... in loops (Definition 11), so an index-based while loop over an unbounded list passes silently. This matters because Solidity offers only index-based loops. Implicit iteration is missed as well, such as the storage array reset that caused the GovernMental failure in 2016.
+
+\boxedreply{With this resubmission, we have clarified now in the introduction that we only deal with
+  explicitly iterated containers (without index-based loops). We have also added that as a limitation in Sec.~\ref{sec:discussion}.
+  Note however that we never claimed to cope with all gas-related bugs, such implicit array iterations (see GovernMental) or
+  index-based loops (that exist independently from containers).
+  We are very focused on the specific internal iteration on containers. Our language has not even index-based loops, so they do not
+  pass silently, they just cannot be written.}
 
 Third, the analysis depends on assumptions about external calls that the paper does not state. The receive rule keeps all bounds, which is justified only if a payment cannot call back into the contract (reentrancy). That holds in Takamaka, where receive is final, but not in Solidity, where a payment made with call runs the payee's code. Where it can, the recorded numeric bounds may be false, even if the list remains bounded. The fix would be to treat a payment like a call to any of the contract's public methods, since a reentrant callback might run any of them. The analysis would then forget the size bounds on every list those methods can grow. This has a cost: in Ponzi2 the cap of 100 on investors would be forgotten inside the payment loop, so the example would no longer verify.
 
 Ordinary calls, however, have a weakness of their own. When a contract calls a method on another object, the analysis finds every version of that method in the program and assumes one of them will run. On a public blockchain this is not guaranteed. The object may belong to a contract deployed later, whose version of the method the analysis never saw, and that version could add to the contract's lists.
 
+\boxedreply{These considerations on external calls are true, but note that, in our language (and in Takamaka),
+  the receive primitive is not a call
+  that can be redefined but a built-in of the language. Other external calls do not exist in our language,
+  since the semantics explicitly assumes
+  that the set of targets of a call is well-known statically (see rule for call in Fig.~\ref{fig:bo_derivations_commands}).
+  We added this consideration among the limitations in Sec.~\ref{sec:discussion}.
+  This ban of external calls
+  might look extreme, but consider that any external call immediately translates into an attack surface, with
+  reentrancy being just the most well-known example. Even in Solidity, external calls are highly deprecated and avoided,
+  with the necessary exception of calls to \<receive()>, that are anyway constrained inside the sandbox of the
+  withdrawal pattern.}
+
 Fourth, the paper does not engage with related work. Section 5 says the authors know of no other boundedness analysis. MadMax [7] is cited but not compared, although it detects unbounded iteration over storage that users can grow and was evaluated on all deployed Ethereum contracts.
 
-Two further points would strengthen an extended version. The first is that precision and evaluation are untested on real code. Lists are distinguished only by element type, and real contracts mostly hold lists of addresses and integers, so one unbounded list would trigger warnings on all of them. For example, if Ponzi2 also kept an unbounded but never iterated list of donors, of type List<Contract>, the loop over the capped investors list would be flagged. The evaluation consists of four toy contracts with no false-positive data.
+\boxedreplymadmax{}
+
+Two further points would strengthen an extended version. The first is that precision and evaluation are untested on real code. Lists are distinguished only by element type, and real contracts mostly hold lists of addresses and integers, so one unbounded list would trigger warnings on all of them.
+
+\boxedreply{Real contracts mostly hold lists of addresses in Solidity, but not in other programming languages, including
+  Takamaka and our minimal language in this paper, that have generic types.
+  Our analysis does not target Solidity, but our minimal language,
+  which is a sort of kernel of Takamaka.}
+
+For example, if Ponzi2 also kept an unbounded but never iterated list of donors, of type \texttt{List<Contract>},
+the loop over the capped investors list would be flagged.
+
+\boxedreply{True, but static analyses overcome such limit by distinguishing data structures (here, lists)
+  by their (different) creation point. This was already stated in Sec.~\ref{sec:discussion}. We made it clearer now
+  in this resubmission, in these
+  terms:  ``In static analysis, this is traditionally overcome by identifying
+  lists more precisely, for instance, by a creation point analysis. Since this is a traditional
+  approach, this paper uses a simpler type-based distinction, which reduces
+  the complexity of the presentation''}.
+
+The evaluation consists of four toy contracts with no false-positive data.
+
+\boxedreply{They might be toy contracts, but they make MadMax generate imprecise and unsound results and
+  GASTAP generate non-sensical output. We think that such examples are exactly the right size for
+  being a running example showing non-trivial issues, such as unbounded lists that, nevertheless, are not
+  a boundedness problem (such as \<rounds> in \<Lottery1>). What is true is that an extensive evaluation over
+  more real contracts is needed eventually, which is currently impractical since contracts in our minimal language
+  must be created manually, they cannot be translated from Solidity, for instance. Such a thorough evaluation
+  was never among the contributions stated in the introduction. It will be needed for an extended version of the
+  work, among other things, but we are still at the level of a workshop description of an ongoing work.}
 
 The second is that the lottery attack in Section 2 is overstated. Being "sure to win" requires retryable randomness, control of the earliest sales, as many as one transaction's gas can scan, and gas costs that are low relative to the ticket price. Denial of service is the more robust consequence of the bug.
 
-The topic is interesting and suits a workshop. The weaknesses lie in the claims rather than the idea, and they can be fixed in the final version. I therefore recommend acceptance, provided the authors address the first four concerns above: state the intended soundness property as a conjecture and remove the claim in Section 6; state the scope and assumptions it depends on; and drop the novelty claim or reconcile it with MadMax [7]. The last two concerns are recommendations for an extended version.
+\boxedreply{We have tuned down the description of the attack. It now says: ``an attacker
+  might flood a new round with as many as possible
+  one-ticket sales (up to $X$) and increase its chances of
+  winning the round, by repeatedly calling \<drawWinner()> until a
+  $\<numWinningTicket>\le X$ is drawn. Other players could be unaware of the bug and
+  subsequently buy extra tickets without realizing that they have no chance to win and,
+  by buying tickets, are only increasing the jackpot finally collected by the attacker.
+  This attack is worthwhile only if gas costs are low relative to the jackpot.
+  Moreover, this attack could lead to a denial of service in \<drawWinner()>.''}
+
+The topic is interesting and suits a workshop. The weaknesses lie in the claims rather than the idea, and they can be fixed in the final version. I therefore recommend acceptance, provided the authors address the first four concerns above: state the intended soundness property as a conjecture and remove the claim in Section 6; state the scope and assumptions it depends on;
+
+\boxedreply{We have removed the soundness claim and left it as a conjecture. We have expanded the limitations
+list in Sec.~\ref{sec:discussion}.}
+
+\noindent
+and drop the novelty claim or reconcile it with MadMax [7]. The last two concerns are recommendations for an extended version.
+
+\boxedreply{We did add experiments with MadMax now, see above.}
 
 Some minor corrections, in page order:
 \begin{itemize}
@@ -38,9 +120,20 @@ Some minor corrections, in page order:
 \boxedreply{All the above minor corrections have been applied.}
 
 I would also ask the authors the following questions:
-1.  Do the Solidity translations in Section 5 iterate with index-based loops, and if so, does the prototype flag them? For example, would a while loop over investors in Ponzi1 be flagged?
-2.  What does MadMax report on the four examples?
-3.  Why not target Solidity directly, and what would index loops and payment callbacks require?
+\begin{enumerate}
+\item Do the Solidity translations in Section 5 iterate with index-based loops, and if so, does the prototype flag them? For example, would a while loop over investors in Ponzi1 be flagged?
+  \boxedreply{The Solidity translations use index-based loops since that is the only way for iterating collections in Solidity.
+    If the prototype language were expanded with index-based loops (currently, they cannot be written),
+    our analysis would not flag them, since it is targetted to explicit iterations. We have added that to the
+    limitations reported in Sec.~\ref{sec:discussion}.
+  }
+\item What does MadMax report on the four examples?
+  \boxedreply{MadMax reports both imprecise and unsound results. See comment above about MadMax.}
+\item Why not target Solidity directly, and what would index loops and payment callbacks require?
+  \boxedreply{Our goal is to finally apply the analysis to Hotmoka. Moreover, Solidity has a much weaker type system
+    than our prototype language. For instance, one can write \texttt{List<Contract>} in our language while Solidity
+  only allows \texttt{address[]}. This limits the possibility of exploiting types during the analysis.}
+\end{enumerate}
 
 \subsection*{Reviewer~2}
 
