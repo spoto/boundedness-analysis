@@ -24,7 +24,7 @@ been rather useful to improve the contents of the paper and avoid misunderstandi
 My reservations fall into four main concerns and two lesser points. First, the paper claims more than it shows. Section 6 calls the analysis sound, yet it lists the concrete semantics and the correctness proof as future work. The many definitions therefore specify an algorithm without establishing that it is correct, apart from a proof that the analysis always terminates.
 
 \boxedreply{We have removed the reference to the sound analysis and added soundness in Sec.~\ref{sec:discussion} as a limitation to fix in future work. Still, the use of the abstract interpretation methodology gives us good expectations about the correctness of the analysis. The comparison of our analysis with a tool such as MadMax, added in this resubmission, shows that MadMax yields
-imprecise and unsound results even on the simple examples as our paper, where our analysis yields perfect answers instead.}
+imprecise and unsound results even on the simple examples in our paper, where our analysis yields perfect answers instead.}
 
 Second, coverage is incomplete. Warnings are issued only at for ... in loops (Definition 11), so an index-based while loop over an unbounded list passes silently. This matters because Solidity offers only index-based loops. Implicit iteration is missed as well, such as the storage array reset that caused the GovernMental failure in 2016.
 
@@ -137,9 +137,28 @@ I would also ask the authors the following questions:
 
 \subsection*{Reviewer~2}
 
-The authors intend the algorithm to be sound (though have not yet proven so). The authors claim that soundness differentiates this work from previous work (MadMax). The paper shows an implementation gives correct results for several examples written in a special language. Especially, the algorithm correctly shows negative for examples with unbounded lists that do not cause unbounded execution.
+The authors intend the algorithm to be sound (though have not yet proven so). The authors claim that soundness differentiates this work from previous work (MadMax).
 
-I think the main weakness of this work is the lack of empirical experiments on existing smart contract code. The proposed algorithm has some approximations that can be made more precise (for example, after assignments the algorithm forgets abstract interpretation about the assigned variable). Experiments would show which improvements can be the most beneficial. My sense is that evaluation of this algorithm on real examples would add much information to the current presentation of the algorithm.
+\boxedreply{We have removed the reference to the sound analysis and added soundness in Sec.~\ref{sec:discussion} as a limitation to fix in future work. Still, the use of the abstract interpretation methodology gives us good expectations about the correctness of the analysis. The comparison of our analysis with a tool such as MadMax, added in this resubmission, shows that MadMax yields
+imprecise and unsound results even on the simple examples in our paper, where our analysis yields perfect answers instead.}
+
+I think the main weakness of this work is the lack of empirical experiments on existing smart contract code.
+Experiments would show which improvements can be the most beneficial. My sense is that evaluation of this algorithm on real examples would add much information to the current presentation of the algorithm.
+
+\boxedreply{We agree that an extensive evaluation over
+  more real contracts is eventually needed, but it is currently impractical since contracts in our minimal language
+  must be created manually, they cannot be translated from Solidity, for instance. Such a thorough evaluation
+  was never among the contributions stated in the introduction. It will be needed for an extended version of the
+  work, among other things, but we are still at the level of a workshop description of an ongoing work.}
+
+The proposed algorithm has some approximations that can be made more precise (for example, after assignments the algorithm forgets abstract interpretation about the assigned variable).
+
+\boxedreply{We do not understand this exactly and do not know to which line and page is the reviewer referring here.
+  We can suppose that this might be Def.~\ref{def:invalidation} or Def.~\ref{def:improvement}. We added the following sentence
+  to the paper there, in order to clarify that there is no loss of precision, at least not there: ``Note that this does not mean
+  that the approximation of a variable is lost if it is assigned in the code:
+  ours is a flow-sensitive analysis, hence a variable is approximated
+  in different ways at different program points.''}
 
 \subsection*{Reviewer~3}
 

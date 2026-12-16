@@ -91,7 +91,10 @@ where $\pi_i$ holds a list whose length is at most $n_i$, for every $i=1,\ldots,
 %
 An assignment can invalidate some bounds, but only if $\pi$
 is a single variable, since paths only refer to \<final> fields,
-whose value cannot be changed.
+whose value cannot be changed. Note that this does not mean that
+the approximation of a variable is lost if it is assigned in the code:
+ours is a flow-sensitive analysis, hence a variable is approximated
+in different ways at different program points.
 %
 \begin{definition}[Bounds Invalidation]\label{def:invalidation}
   Given $\|bo|\in\bo$ and $\pi\in\paths$, the \emph{invalidation of $\pi$ in $\|bo|$}
