@@ -67,7 +67,10 @@ Ordinary calls, however, have a weakness of their own. When a contract calls a m
   that can be redefined but a built-in of the language. Other external calls do not exist in our language,
   since the semantics explicitly assumes
   that the set of targets of a call is well-known statically (see rule for call in Fig.~\ref{fig:bo_derivations_commands}).
-  We added this consideration among the limitations in Sec.~\ref{sec:discussion}.
+  We have clarified this in Sec~\ref{sec:boundedness} now: ``Note that we are assuming
+  that there are no external calls to unknown classes,
+  which is sensible since external calls leads to security attacks such as re-entrancy''.
+  We added this consideration also among the limitations in Sec.~\ref{sec:discussion}.
   This ban of external calls
   might look extreme, but consider that any external call immediately translates into an attack surface, with
   reentrancy being just the most well-known example. Even in Solidity, external calls are highly deprecated and avoided,
@@ -187,10 +190,10 @@ The proposed algorithm has some approximations that can be made more precise (fo
 
 \boxedreply{We do not understand this exactly and do not know to which line and page is the reviewer referring here.
   We can suppose that this might be Def.~\ref{def:invalidation} or Def.~\ref{def:improvement}. We added the following sentence
-  to the paper there, in order to clarify that there is no loss of precision, at least not there: ``Note that this does not mean
-  that the approximation of a variable is lost if it is assigned in the code:
-  ours is a flow-sensitive analysis, hence a variable is approximated
-  in different ways at different program points.''}
+  to the paper there, in order to clarify that there is no loss of precision, at least not there: `` This does not mean that
+  the approximation of a variable $v$ is lost if assigned:
+  the analysis is flow-sensitive, hence $v$ has different approximations
+  at different program points.''}
 
 \subsection*{Reviewer~3}
 

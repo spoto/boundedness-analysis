@@ -36,18 +36,18 @@ must be written with a conditional with an inner conditional.
   Each class $C$ has a \emph{superclass}, some \emph{field signatures} $C.f$
   and some \emph{methods} $C.m$, declared as
   $C.m(p_1:t_1,\ldots,p_n:t_n)\ \<let>\ l_1:t_1',\ldots,l_q:t_q'\ \<in>\ \com$,
-  where $\com$ is the \emph{body} of the method, $p_1\cdots p_n$ are its
-  formal parameters, of type $t_1\cdots t_n$, and $l_1\cdots l_q$ are its
-  local variables, of type $t_1'\cdots t_q'$. Local variables include the
+  where $\com$ is the \emph{body} of $C.m$, $p_1\cdots p_n$ its
+  formal parameters, of type $t_1\cdots t_n$, and $l_1\cdots l_q$ its
+  local variables, of type $t_1'\cdots t_q'$. These include
   implicit variables \<this> (the \emph{receiver} of $C.m$),
   \<caller> (the calling contract of $C.m$) and \<now> (the current time).
   If $C.m$ is \<payable>, they also include \<amount>
   (the cryptocurrency paid for calling $C.m$).
   A class that extends \<Contract> is called a \emph{smart contract}.
-  A \emph{constructor} is a method $C.C$ named like the class $C$ that declares it.
-  A type is either \emph{primitive} (such as \<int>)
-  or a class name $C$. Generic class types (such as lists) are written as
-  \<List<t\texttt{>}>, where \<t> is the type of the elements of the list.
+  A \emph{constructor} is a method $C.C$ named like its defining class $C$.
+  A type can be \emph{primitive} (such as \<int>)
+  or a class $C$. Generic class types (such as lists) are written as
+  \<List<t\texttt{>}>, where \<t> is the type of the list's elements.
   Fields $C.f$ can be \<final>, if they are assigned exactly once in each
   constructor of $C$. We assume programs type-checked.
 \end{definition}
@@ -59,19 +59,17 @@ must be written with a conditional with an inner conditional.
   We assume programs equipped
   with a map $\Pi$ that maps program points
   to commands. Moreover, if $\Pi(p)=\com$, we assume that:
-  \begin{itemize}
-  \item if $\com\not=\return$ then $p_{\|next|}$ is the program point
+  (1) if $\com\not=\return$ then $p_{\|next|}$ is the program point
     of the command that sequentially follows $\com$;
-  \item if $\com=\for{\mathit{v}}{\exp}{\com_{\|inner|}}$
+  (2) if $\com=\for{\mathit{v}}{\exp}{\com_{\|inner|}}$
     or $\com=\while{\exp}{\exp}{\com_{\|inner|}}$ then
     $p_{\|inner|}$ is the program point of $\com_{\|inner|}$;
-  \item if $\com=\ife{\exp}{\exp}{\com_{\|then|}}{\com_{\|else|}}$ then
+  (3) if $\com=\ife{\exp}{\exp}{\com_{\|then|}}{\com_{\|else|}}$ then
     $p_{\|then|}$ is the program point of $\com_{\|then|}$ and
     $p_{\|else|}$ is the program point of $\com_{\|else|}$;
-  \item if $\com=\sequence{\com_{\|first|}}{\com_{\|second|}}$ then
+  (4) if $\com=\sequence{\com_{\|first|}}{\com_{\|second|}}$ then
     $p_{\|first|}$ is the program point of $\com_{\|first|}$.
     %and $p_{\|second|}$ is the program point of $\com_{\|second|}$.
-  \end{itemize}
 \end{definition}
 %
 We do not formalize the definition of $p_{\|next|}$, $p_{\|inner|}$ and so on, which

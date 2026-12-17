@@ -10,8 +10,8 @@ in App.~\ref{sec:side_effect}).
 
 \emph{Paths} are leftvalues
 (Def.~\ref{def:exp_com}) that start at a variable and dereference \<final> fields
-only\footnote{Or fields that the compiler con infer as effectively \<final>, for being
-assigned only and always once in the constructor.},
+only\footnote{Or fields that the compiler can infer as effectively \<final>, for being
+assigned only and always once in each constructor.},
 so that their value cannot be affected by side-effect.
 %
 \begin{definition}[Paths]\label{def:path}
@@ -25,7 +25,7 @@ so that their value cannot be affected by side-effect.
 \end{definition}
 %
 \begin{example}
-  Inside method \<invest()> in Fig.~\ref{fig:ponzi1},
+  Inside \<invest()> in Fig.~\ref{fig:ponzi1},
   \<this> is a path rooted at \<this> of type \<Ponzi1>,
   \<amount> is a path rooted at \<amount> of type \<int> and
   \<this.investors> is a path rooted at \<this> of type \<List<Contract\texttt{>}>.
@@ -36,36 +36,32 @@ but it can be enlarged by side-effect. When that does not happen,
 $\pi$ \emph{survives} the side-effect.
 %
 \begin{definition}[Path Survival]\label{def:survival}
-  Given $\pi\in\paths$ and a set of types $U$, then $\pi$ is said to
-  \emph{survive any enlargement of a list of a type in $U$} (or just
+  Given a set of types $U$, a $\pi\in\paths$
+  \emph{survives any enlargement of a list of a type in $U$} (or just
   \emph{$\pi$ survives $U$}) if
-  \begin{itemize}
-  \item $\pi$'s type is not a list, or
-  \item $\pi$'s type is \<List<$t'$\texttt{>}> and $t'$ has no shared subtype with any $t''\in U$.
-  \end{itemize}
+  (1) $\pi$'s type is not a list, or
+  (2) $\pi$'s type is \<List<$t'$\texttt{>}> and $t'$ has no shared subtype with any $t''\in U$.
 \end{definition}
 
 \begin{example}
-  In Fig.~\ref{fig:ponzi1}, the path \<this.investors> has type \<List<Contract\texttt{>}>
-  and hence it does not survive $\{\<Contract>\}$ (just take $t'=t''=\<Contract>$
+  In Fig.~\ref{fig:ponzi1}, \<this.investors> has type \<List<Contract\texttt{>}>
+  and does not survive $\{\<Contract>\}$ (take $t'=t''=\<Contract>$
   in Def.~\ref{def:survival}).
-  The path \<amount> has type \<int>, hence it survives $\{\<Contract>\}$.
-  In Fig.~\ref{fig:lottery1}, at line~\ref{lottery1:expand}, the path
-  \<this.rounds> has type \<List<Round\texttt{>}> hence it survives
+  Path \<amount> has type \<int>, hence it survives $\{\<Contract>\}$.
+  At line~\ref{lottery1:expand} in Fig.~\ref{fig:lottery1},
+  \<this.rounds> has type \<List<Round\texttt{>}> and survives
   $\{\<TicketBatchSale>\}$, since \<Round> and \<TicketBatchSale> have no
-  shared subtype. But \<List<Round\texttt{>}> does not survive $\{\<Object>\}$ nor
-  $\{\<TicketBatchSale>,\<Object>\}$: just take $t'=\<Round>$ and $t''=\<Object>$
+  shared subtype, but not $\{\<Object>\}$ nor
+  $\{\<TicketBatchSale>,\<Object>\}$: take $t'=\<Round>$ and $t''=\<Object>$
   and observe that \<Round> is subtype of \<Object>.
 \end{example}
 
 \begin{definition}[Boundedness States]\label{def:bo}
-  The set of boundedness states $\bo$ consists in
-  $\bot$ and in all finite collections $\|bo|$ of constraints
-  \[
-  \left\{
+  The set of boundedness states $\bo$ are
+  $\bot$ and all finite collections $\|bo|$ of constraints
+  $\{
   \size{\pi_1}\le n_1\cdots\size{\pi_k}\le n_k
-  \mid\pi_i\in\paths\text{ and }n_i\in\nat\text{ for every $i=1,\ldots,k$}\right\}.
-  \]
+  \mid\pi_i\in\paths\text{ and }n_i\in\nat\text{ for every $i=1,\ldots,k$}\}$.
 \end{definition}
 %
 The intuition is that $\bot$ represents the empty set of concrete states and
@@ -91,10 +87,10 @@ where $\pi_i$ holds a list whose length is at most $n_i$, for every $i=1,\ldots,
 %
 An assignment can invalidate some bounds, but only if $\pi$
 is a single variable, since paths only refer to \<final> fields,
-whose value cannot be changed. Note that this does not mean that
-the approximation of a variable is lost if it is assigned in the code:
-ours is a flow-sensitive analysis, hence a variable is approximated
-in different ways at different program points.
+whose value cannot be changed. This does not mean that
+the approximation of a variable $v$ is lost if assigned:
+the analysis is flow-sensitive, hence $v$ has different approximations
+at different program points.
 %
 \begin{definition}[Bounds Invalidation]\label{def:invalidation}
   Given $\|bo|\in\bo$ and $\pi\in\paths$, the \emph{invalidation of $\pi$ in $\|bo|$}
@@ -119,9 +115,10 @@ Similarly, an assignment can sometimes improve a boundedness state.
     \|improve|(\|bo|,\copfull{\size{\pi}}{\le}{n})&=\|bo|\cup\{\size{\pi}\le n\}\\
     \|improve|(\|bo|,\copfull{\size{\pi}}{<}{n})&=\|bo|\cup\{\size{\pi}\le n-1\}\\
     \|improve|(\|bo|,\copfull{\size{\pi}}{==}{n})&=\|bo|\cup\{\size{\pi}\le n\}\\
-    \|improve|(\|bo|,\copfull{n}{\ge}{\size{\pi}})&=\|bo|\cup\{\size{\pi}\le n\}\\
-    \|improve|(\|bo|,\copfull{n}{>}{\size{\pi}})&=\|bo|\cup\{\size{\pi}\le n-1\}\\
-    \|improve|(\|bo|,\copfull{n}{==}{\size{\pi}})&=\|bo|\cup\{\size{\pi}\le n\}\\
+    \text{(other symmetrical cases,}&\text{ not reported here for simplicity)}\\
+%    \|improve|(\|bo|,\copfull{n}{\ge}{\size{\pi}})&=\|bo|\cup\{\size{\pi}\le n\}\\
+%    \|improve|(\|bo|,\copfull{n}{>}{\size{\pi}})&=\|bo|\cup\{\size{\pi}\le n-1\}\\
+%    \|improve|(\|bo|,\copfull{n}{==}{\size{\pi}})&=\|bo|\cup\{\size{\pi}\le n\}\\
     \|improve|(\|bo|,\cop{\exp_1}{\exp_2})&=\|bo|\text{ in all other cases.}
   \end{align*}
   The \emph{assignment in \|bo|} is (here, $\pi,\pi'\in\paths$):
@@ -218,10 +215,12 @@ A sound overapproximation of $\{C_1.m\cdots C_k.m\}$
 can always be easily inferred statically as the set of \emph{all} possible
 redefinitions. More precise analyses exist~\cite{TipP00},
 but they are probably overkill for smart contracts, that very rarely redefine methods.
+Note that we are assuming that there are no external calls to unknown classes,
+which is sensible since external calls leads to security attacks such as re-entrancy.
 The rule for assignment
 updates the boundedness approximation with the effects of the assignment
-(Def.~\ref{def:improvement}). The rule for \<push> is the most interesting one.
-It evaluates receiver and parameter of \<push> and then splits the
+(Def.~\ref{def:improvement}). The rule for \<push>
+evaluates receiver and parameter of \<push> and then splits the
 resulting bounds into those about lists whose static type guarantees that
 they cannot be enlarged by the \<push> ($\|bo|_{\mathit{survives}}$)
 and those for lists that might be enlarged instead
@@ -231,20 +230,19 @@ weakened by one (one element might be added to those lists).
 The rule for \<removeFirst> cannot improve the constraints, instead,
 since it is not enough to know that a list might be affected to conclude
 that it will and that the approximation of its size can be
-safely decreased by one. Therefore, that rule leaves the constraints unchanged,
-conservatively.
+safely decreased by one.
+%Therefore, that rule leaves the constraints unchanged, conservatively.
 The rule for \<require> tries to improve
 (Def.~\ref{def:improvement}) the boundedness state
 with information entailed by the required condition, that must hold or
 else the computation stops. The
-same for the conditional, that non-deterministically proceeds
+same for conditionals, that non-deterministically proceed
 to the \emph{then} branch if the condition holds and to the \emph{else} branch
 if its opposite holds. The rules for $\for{v}{\exp}{\com}$
 non-deterministically enter the inner loop after evaluating $\exp$, or re-enter the
 loop without re-evaluation $\exp$ or, finally, exit the loop. That
-considers more execution paths than the concrete semantics
-of that command, which is fine since the abstract semantics must consider
-an over-approximation of all execution paths.
+considers an over-approximation of the actual possible execution paths
+of that command, which is fine in abstract interpretation.
 
 The rules in Fig.~\ref{fig:bo_derivations_commands} have been given
 as a small step semantics in order to allow the computation of a
@@ -286,8 +284,8 @@ constraints on paths rooted at \<this>:
 \pi'\text{ is rooted at }\<this>
 \end{array}\right.\right\}
 \]
-if the assignment and the constructor of \<C> are in distinct components and $r$ is the program
-point of the \<return> instruction of the constructor. This occurs, for instance, at
+if assignment and constructor are in distinct components and $r$ is the program
+point of the constructor's \<return>. This occurs, for instance, at
 line~\ref{lottery1:call_to_round} in Fig.~\ref{fig:lottery1}.
 
 \begin{example}\label{ex:boundedness_computation}
@@ -481,11 +479,10 @@ This information is used to warn about boundedness bugs.
 %\end{proposition}
 
 Since boundedness is undecidable,
-our analysis must be imprecise sometime. For instance, by replacing, in Fig.~\ref{fig:ponzi2},
+our analysis must be imprecise sometime. For instance, by replacing in Fig.~\ref{fig:ponzi2}
 the \<while> at line~\ref{ponzi2:require_limit} with an \<if>, the contract
 still has no boundedness issue, since the length of \<investors> can
 be $101$ at most at that line, hence a single \<removeFirst> is enough to bound its size
 to $100$ at the subsequent \<push> at line~\ref{ponzi2:expand}. But our analysis
-issues a false alarm at the iteration at line~\ref{ponzi2:iteration}.
-Some form of class invariant is needed here, which is beyond the power
-of our analysis.
+issues a false alarm at line~\ref{ponzi2:iteration}.
+Some class invariant is needed here, which is beyond the power of our analysis.
