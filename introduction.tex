@@ -61,7 +61,13 @@ specific code executed in the loop and on the specific blockchain at hand.
 The contributions of this paper are
 (i) an introduction of the boundedness property for iterated containers;
 (ii) a new static boundedness analysis, based on abstract interpretation;
-(iii) a prototype implementation for a minimalistic smart contract language.
+(iii) a prototype implementation for a minimalistic smart contract language,
+that is a kernel of Takamaka~\cite{OlivieriST25}. In particular, this article
+does not target Solidity and we translate our examples in Solidity only when
+we need to analyze them with external tools that only support Solidity.
+Our minimalistic language
+provides a clearer type system, inherited from Java, than, for instance,
+Solidity, which in turns simplifies the analysis and supports its precision.
 
 %\begin{figure}[b]
 %  \begin{center}

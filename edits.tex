@@ -2,12 +2,15 @@
 
 \section*{Edits performed to answer the reviewers' comments}
 
-\newcommand{\boxedreply}[1]{\mbox{}\\\noindent
-\begin{tikzpicture}
-  \draw node[draw=black,fill=black!10,rounded corners,inner sep=2ex,text width=\textwidth*0.9] {
-    {#1}
-    };
-\end{tikzpicture}}
+\newcommand{\boxedreply}[1]{
+\begin{tcolorbox}[
+    breakable,                 % Allows the box to split across pages
+    colback=blue!5!white,      % Background color
+    colframe=blue!75!black    % Border color
+]
+    {#1}               % Long text that allows a page break
+\end{tcolorbox}
+}
 
 \newcommand{\boxedreplymadmax}{
 \boxedreply{The reason was our failure in following the installation instructions for MadMax. We contacted their
@@ -18,11 +21,19 @@
   and unsound results on our four small examples.}}
 
 \boxedreply{We report below a detailed log and comments about the changes that we applied to
-paper for this resubmission. We think that the comments by the reviewers have
+the paper for this resubmission. We think that the comments by the reviewers have
 been rather useful to improve the contents of the paper and avoid misunderstandings.
 Two notable changes in the paper, that have been required by almost all reviewers,
 is the removal of the soundness claim, that currently remains unproved, and
-the addition of the experiments with MadMax to Sec.~\ref{sec:implementation}.}
+the addition of experiments with MadMax to Sec.~\ref{sec:implementation}.
+
+Concerning the previously missing and now added analyses with MadMax, the reason for
+their absence was that the compilation of MadMax to run the experiments went beyond
+our technical capabilities:
+for this resubmission,
+we had to recur to ChatGPT, that fixed and patched the code in many places before finally managing
+to compile it and run it, after around 20 minutes of \emph{thinking}. This was the suggestion of the
+authors of MadMax when we asked them for help.}
 
 \subsection*{Reviewer~1}
 
@@ -33,18 +44,25 @@ imprecise and unsound results even on the simple examples in our paper, where ou
 
 Second, coverage is incomplete. Warnings are issued only at for ... in loops (Definition 11), so an index-based while loop over an unbounded list passes silently. This matters because Solidity offers only index-based loops. Implicit iteration is missed as well, such as the storage array reset that caused the GovernMental failure in 2016.
 
-\boxedreply{With this resubmission, we have clarified now in the introduction that we only deal with
-  explicitly iterated containers (without index-based loops). We have also added that as a limitation in Sec.~\ref{sec:discussion}.
-  Note however that we never claimed to cope with all gas-related bugs, such implicit array iterations (see GovernMental) or
-  index-based loops (that exist independently from containers).
-  We are very focused on the specific internal iteration on containers. Our language has not even index-based loops, so they do not
+\boxedreply{With this resubmission, we have clarified in the introduction that our target is the minimal
+  language in the paper, a kernel of Takamaka, not Solidity. Consequently, we have also clarified now
+  in the introduction that we only deal with
+  explicitly iterated containers (without index-based loops).
+  We have also added that as a limitation in Sec.~\ref{sec:discussion}.
+  Note, moreover, that we never claimed to cope with all gas-related bugs, such implicit array iterations (see GovernMental) or
+  index-based loops (that introduce the possibility of non-termination, which is an issue by itself,
+  independently from the use of such loops for iterating containers).
+  We are very focused on the specific explicit
+  iteration on containers. Our language has not even index-based loops: they do not
   pass silently, they just cannot be written.}
 
 Third, the analysis depends on assumptions about external calls that the paper does not state. The receive rule keeps all bounds, which is justified only if a payment cannot call back into the contract (reentrancy). That holds in Takamaka, where receive is final, but not in Solidity, where a payment made with call runs the payee's code. Where it can, the recorded numeric bounds may be false, even if the list remains bounded. The fix would be to treat a payment like a call to any of the contract's public methods, since a reentrant callback might run any of them. The analysis would then forget the size bounds on every list those methods can grow. This has a cost: in Ponzi2 the cap of 100 on investors would be forgotten inside the payment loop, so the example would no longer verify.
 
 Ordinary calls, however, have a weakness of their own. When a contract calls a method on another object, the analysis finds every version of that method in the program and assumes one of them will run. On a public blockchain this is not guaranteed. The object may belong to a contract deployed later, whose version of the method the analysis never saw, and that version could add to the contract's lists.
 
-\boxedreply{These considerations on external calls are true, but note that, in our language (and in Takamaka),
+\boxedreply{These considerations on external calls are true in Solidity,
+  but we have clarified in the introduction that our target is the minimal language
+  in the paper, a kernel of Takamaka. In our language (and in Takamaka),
   the receive primitive is not a call
   that can be redefined but a built-in of the language. Other external calls do not exist in our language,
   since the semantics explicitly assumes
@@ -85,7 +103,8 @@ The evaluation consists of four toy contracts
   being a running example showing non-trivial issues, such as unbounded lists that, nevertheless, are not
   a boundedness problem (such as \<rounds> in \<Lottery1>). What is true is that an extensive evaluation over
   more real contracts is needed eventually, which is currently impractical since contracts in our minimal language
-  must be written manually, they cannot be translated from Solidity, for instance. Such a thorough evaluation
+  must be written manually: they cannot be translated from the large corpus of Solidity contracts, for instance.
+  Such a thorough evaluation
   was never among the contributions stated in the introduction. It will be needed for an extended version of the
   work, among other things, but we are still at the level of a workshop description of an ongoing work.}
 
@@ -142,7 +161,9 @@ I would also ask the authors the following questions:
 \item Why not target Solidity directly, and what would index loops and payment callbacks require?
   \boxedreply{Our goal is to finally apply the analysis to Hotmoka. Moreover, Solidity has a much weaker type system
     than our prototype language. For instance, one can write \texttt{List<Contract>} in our language while Solidity
-  only allows \texttt{address[]}. This limits the possibility of exploiting types during the analysis.}
+  typically uses \texttt{address[]}. Parameter types and casts in Solidity are just decorations and synonym of
+  \<address> and can be violated at run-time without any exception.
+  This limits the possibility of exploiting types during the analysis.}
 \end{enumerate}
 
 \subsection*{Reviewer~2}
@@ -157,7 +178,8 @@ Experiments would show which improvements can be the most beneficial. My sense i
 
 \boxedreply{We agree that an extensive evaluation over
   more real contracts is eventually needed, but it is currently impractical since contracts in our minimal language
-  must be written manually, they cannot be translated from Solidity, for instance. Such a thorough evaluation
+  must be written manually, they cannot be translated from the large corpus of Solidity contracts, for instance.
+  Such a thorough evaluation
   was never among the contributions stated in the introduction. It will be needed for an extended version of the
   work, among other things, but we are still at the level of a workshop description of an ongoing work.}
 
@@ -209,10 +231,11 @@ imprecise and unsound results even on the simple examples in our paper, where ou
   being a running example showing non-trivial issues, such as unbounded lists that, nevertheless, are not
   a boundedness problem (such as \<rounds> in \<Lottery1>). What is true is that an extensive evaluation over
   more real contracts is needed eventually, which is currently impractical since contracts in our minimal language
-  must be written manually, they cannot be translated from Solidity, for instance. Such a thorough evaluation
+  must be written manually, they cannot be translated from the large corpus of Solidity contracts, for instance.
+  Such a thorough evaluation
   was never among the contributions stated in the introduction. It will be needed for an extended version of the
   work, among other things, but we are still at the level of a workshop description of an ongoing work.
-  The comparison with GASTAP night be inconclusive, but GASTAP is not our tool, we did our best to use it
+  The comparison with GASTAP might be inconclusive, but GASTAP is not our tool, we did our best to use it
   and compare it, we interacted with its authors and tested an improved version of the tool that they provided to us.
   We do not see anything else that we can do here. Moreover, this resubmission adds a comparison with MadMax,
   that shows that that tool, even on our limited two examples, yields imprecise and unsound results.}
@@ -240,7 +263,7 @@ The main result I would expect is that the absence of a warning implies a unifor
 
 \boxedreply{An extensive evaluation over
   more real contracts is needed eventually, but it is currently impractical since contracts in our minimal language
-  must be written manually, they cannot be translated from Solidity, for instance.
+  must be written manually, they cannot be translated from the large corpus of Solidity contracts, for instance.
   Writing a paper with such an evaluation, if hardly possible now, would mean to write a completely
   different paper. The formalization, although not yet proved sound, obliged us to consider corner-cases
   and clarify the concepts. This is a contribution on its own, in our opinion.}
