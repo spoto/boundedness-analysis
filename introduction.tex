@@ -46,15 +46,15 @@ We call such containers \emph{bounded} and the proposed verification technique
 is consequently a \emph{boundedness analysis}.
 Note that boundedness analysis does not need to compute the exact gas cost of each API function:
 it just infers a bound for iterated containers.
-Our boundedness analysis is an abstract interpretation of the
+Our analysis is an abstract interpretation of the
 smart contract code into boundedness constraints that
-allow one to infer if specific containers are definitely bounded and,
-consequently, if their iteration is bounded. Otherwise, a warning is issued.
+allow one to infer if specific containers and, consequently, their iteration
+are definitely bounded. Otherwise, it issues a warning.
 %Abstract interpretation comes with a soundness guarantee: if no warning is generated,
 %then the code has no boundedness bug.
-The guarantee of such an analysis is exactly the same of the \textsf{UnboundedMassOp}
-checker of MadMax~\cite{GrechKJBSS18}: in the absence of a warning, there are no
-iterations over containers that can grow arbitrarily through calls to a public function.
+The guarantee of our analysis is exactly the same of the \textsf{UnboundedMassOp}
+checker of MadMax~\cite{GrechKJBSS18}: in the absence of a warning, there is no
+iteration over containers that can grow arbitrarily through calls to public functions.
 The fact that that bound is enough to avoid an out-of-gas exception depends on the
 specific code executed in the loop and on the specific blockchain at hand.
 
@@ -62,11 +62,11 @@ The contributions of this paper are
 (i) an introduction of the boundedness property for iterated containers;
 (ii) a new static boundedness analysis, based on abstract interpretation;
 (iii) a prototype implementation for a minimalistic smart contract language,
-that is a kernel of Takamaka~\cite{OlivieriST25}. In particular, this article
+a kernel of Takamaka~\cite{OlivieriST25}. Namely, this article
 does not target Solidity and we translate our examples in Solidity only when
 we need to analyze them with external tools that only support Solidity.
 Our minimalistic language
-provides a clearer type system, inherited from Java, than, for instance,
+provides a clearer type system, inherited from Java, than
 Solidity, which in turns simplifies the analysis and supports its precision.
 
 %\begin{figure}[b]
@@ -97,12 +97,14 @@ Solidity, which in turns simplifies the analysis and supports its precision.
 %\end{figure}
 
 %Fig.~\ref{fig:plan} shows the various components of our boundedness analysis.
-Our boundedness analysis uses a preliminary side-effect analysis that
-identifies which containers
-might be enlarged by the execution of a command.
-The results of the boundedness analysis are
-used for generating warnings.
-The paper is consequently organized as follows.
+%Our analysis uses a preliminary side-effect analysis that
+%identifies which containers
+%might be enlarged by the execution of a command.
+%The results of the boundedness analysis are
+%used for generating warnings.
+The paper is
+%consequently
+organized as follows.
 Sec.~\ref{sec:examples} describes boundedness on
 concrete examples of smart contracts, and the potential attacks allowed by unboundedness.
 Sec.~\ref{sec:syntax} presents the syntax of a minimalistic language for smart contracts.

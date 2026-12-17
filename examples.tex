@@ -42,7 +42,7 @@ contracts and externally-owned accounts (treated as a special case of contracts)
 The caller of the constructor populates that list initially, for free
 (line~\ref{ponzi1:creator}, where \<caller> corresponds to
 \<msg.sender> in Solidity). Subsequently, new contracts become investors
-by calling method \<invest()> and paying a minimal fee (\<amount> corresponds to
+by calling method \<invest()> and paying a fee (\<amount> corresponds to
 \<msg.value> in Solidity). This fee gets split among the existing investors
 (lines~\ref{ponzi1:iteration} and~\ref{ponzi1:receive}) before the \<caller> is
 added to \<investors> (line~\ref{ponzi1:expand}). There is no upper bound
@@ -56,9 +56,9 @@ all transaction updates, and some investors will never be able to redeem their i
 We will say that the list \<investors> and the loop at line~\ref{ponzi1:iteration}
 are \emph{unbounded} and we expect a sound boundedness analyzer to warn about an
 unbounded loop at line~\ref{ponzi1:iteration}\footnote{The \<receive()> at
-line~\ref{ponzi1:receive} in Fig.~\ref{fig:ponzi1} is the payment
-method that sends cryptocurrency to a \<Contract>. If it can be redefined
-(as in Solidity but differently from Takamaka, where it is \<final>), it becomes
+line~\ref{ponzi1:receive} in Fig.~\ref{fig:ponzi1}
+sends cryptocurrency to a \<Contract>. If it can be redefined
+(as in Solidity but differently from our minimal language, where it is a language built-in), it becomes
 possible to create a re-entrancy attack. This is irrelevant here and
 we won't discuss it further: the solution of using the \emph{withdrawal pattern}
 still leaves this contract suffering from an unboundedness issue.}.
@@ -221,8 +221,8 @@ to the number of sales that that iteration can scan before running out of gas.
 Therefore, a sale has a chance to win the round only if it is among the first $X$
 sales of the round (thanks to the \<return> at line~\ref{lottery1:return}, that
 exits the loop). Therefore,
-an attacker might flood a new round with as many as possible
-one-ticket sales (up to $X$) and increase its chances of
+an attacker might flood a new round with as many
+one-ticket sales as possible (up to $X$) and increase its chance of
 winning the round, by repeatedly calling \<drawWinner()> until a
 $\<numWinningTicket>\le X$ is drawn. Other players could be unaware of the bug and
 subsequently buy extra tickets without realizing that they have no chance to win and,

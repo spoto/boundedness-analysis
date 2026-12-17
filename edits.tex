@@ -44,7 +44,7 @@ imprecise and unsound results even on the simple examples in our paper, where ou
 
 Second, coverage is incomplete. Warnings are issued only at for ... in loops (Definition 11), so an index-based while loop over an unbounded list passes silently. This matters because Solidity offers only index-based loops. Implicit iteration is missed as well, such as the storage array reset that caused the GovernMental failure in 2016.
 
-\boxedreply{With this resubmission, we have clarified in the introduction that our target is the minimal
+\boxedreply{With this resubmission, we have clarified in the introduction and in the abstract that our target is the minimal
   language in the paper, a kernel of Takamaka, not Solidity. Consequently, we have also clarified now
   in the introduction that we only deal with
   explicitly iterated containers (without index-based loops).

@@ -1,14 +1,14 @@
 \section{Syntax of a Minimalistic Smart Contract Language}\label{sec:syntax}
 
 We assume to analyze programs written in a minimalistic language.
-It is just the kernel of an imperative object-oriented language for
-smart contracts, with lists as containers. It is possible to add maps
+It is just the kernel of an imperative smart contract language such as
+Takamaka, with lists as containers. It is possible to add maps
 as containers as well, but we only allow lists to keep
 the presentation simple. Moreover, maps are seldom iterated in smart
 contracts. In Solidity, they \emph{cannot} be iterated, by language design.
 %
 \begin{definition}[Leftvalues, Expressions and Commands]\label{def:exp_com}
-  The sets of \emph{leftvalues} $\LValue$, \emph{expressions} $\Exp$ and
+  \emph{Leftvalues} $\LValue$, \emph{expressions} $\Exp$ and
   \emph{commands} $\Com$ are defined by the grammar in Fig.~\ref{fig:syntax},
   where $c$ is an integer literal constant,
   $v$ is a variable in $\Var$, $\mathit{aop}$ is an arithmetic
@@ -53,9 +53,10 @@ must be written with a conditional with an inner conditional.
 \end{definition}
 
 \begin{definition}[Program Point]\label{def:program_point}
-  Each command used as the body of a method in a program, and its subcommands,
-  recursively, are uniquely identified by their \emph{program point} $p$.
-  We assume that a program comes equipped
+  Commands used as the body of a method, and its subcommands,
+  recursively, are uniquely identified by a \emph{program point} $p$, from
+  a set $\PP$ of program points.
+  We assume programs equipped
   with a map $\Pi$ that maps program points
   to commands. Moreover, if $\Pi(p)=\com$, we assume that:
   \begin{itemize}
@@ -71,18 +72,16 @@ must be written with a conditional with an inner conditional.
     $p_{\|first|}$ is the program point of $\com_{\|first|}$.
     %and $p_{\|second|}$ is the program point of $\com_{\|second|}$.
   \end{itemize}
-  The set of all program points is denoted as $\PP$.
 \end{definition}
 %
 We do not formalize the definition of $p_{\|next|}$, $p_{\|inner|}$ and so on, which
-should be obvious. For instance, the $p_{\|next|}$ of the last commands of the \emph{then} or
-\emph{else} branch of a conditional is the program point of the
-command after the conditional; for the last command of the body of a \<for> loop,
+should be obvious. For instance, $p_{\|next|}$ for the last commands of the \emph{then} or
+\emph{else} branch of a conditional $c$ is the program point of the
+command after $c$; for the last command of the body of a \<for> loop,
 $p_{\|next|}$ is the \<for> command where the loop starts.
 %
 \begin{example}
-  Consider method \<invest()> in Fig.~\ref{fig:ponzi1}. Using line numbers of program points,
-  it is, for instance,
+  Consider \<invest()> in Fig.~\ref{fig:ponzi1}. Using line numbers as program points:
   \begin{align*}
     \Pi(14)&=\<int eachInvestorGets = amount / investors.size()>\\
     \Pi(15)&=\<for\ investor\ in\ investors\ investor.receive(eachInvestorGets)>\\
