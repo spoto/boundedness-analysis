@@ -60,7 +60,7 @@ must be written with a conditional with an inner conditional.
   with a map $\Pi$ that maps program points
   to commands. Moreover, if $\Pi(p)=\com$, we assume that:
   (1) if $\com\not=\return$ then $p_{\|next|}$ is the program point
-    of the command that sequentially follows $\com$;
+    of the command that in a sequential execution follows $\com$;
   (2) if $\com=\for{\mathit{v}}{\exp}{\com_{\|inner|}}$
     or $\com=\while{\exp}{\exp}{\com_{\|inner|}}$ then
     $p_{\|inner|}$ is the program point of $\com_{\|inner|}$;

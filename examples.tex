@@ -36,8 +36,8 @@ public class Ponzi1 extends Contract {
 
 The smart contract in Fig.~\ref{fig:ponzi1}, from~\cite{IyerD18}, implements a Ponzi scheme.
 Constructors and methods implicitly end with a $\return$ command, not written for simplicity.
-This program keeps a list of \<investors> (more precisely, \<this.investors>) at
-line~\ref{ponzi1:investors} where, as in Takamaka, \<Contract> is the superclass of both
+This program keeps a list \<investors> at
+line~\ref{ponzi1:investors}: as in Takamaka, \<Contract> is the superclass of both
 contracts and externally-owned accounts (treated as a special case of contracts).
 The caller of the constructor populates that list initially, for free
 (line~\ref{ponzi1:creator}, where \<caller> corresponds to
@@ -97,15 +97,15 @@ public class Ponzi2 extends Contract {
   \label{fig:ponzi2}
 \end{figure}
 %
-Fig.~\ref{fig:ponzi2} shows how to fix this unboundedness issue.
-It reports a modification of the smart contract in Fig.~\ref{fig:ponzi1} that
+Fig.~\ref{fig:ponzi2} shows how to fix this issue.
+It reports a modification of the code in Fig.~\ref{fig:ponzi1} that
 drops the oldest elements of \<investors> (line~\ref{ponzi2:require_limit}):
-its size is bounded to $100$ at most now.
+its size is now bounded to $100$.
 Thus, the iteration at line~\ref{ponzi2:iteration}
 is bounded as well and a precise analyzer should issue no warning in Fig.~\ref{fig:ponzi2}.
 This example shows that boundedness is unrelated to the exact maximal gas cost of a loop:
 $100$ iterations might be acceptable or not, depending on the maximal gas allowed
-for a blockchain transaction. Boundedness is an abstract semantical and blockchain-agnostic
+for a blockchain transaction. Boundedness is a blockchain-agnostic
 property about the definitely limited size of iterated containers.
 
 \begin{figure}
@@ -194,7 +194,7 @@ of the buyers of its batch sales (line~\ref{lottery1:buyer}). The constructor
 initializes \<rounds> with a single round, that expires after
 \<duration> milliseconds from now (line~\ref{lottery1:first_round}).
 Method \<buy()> is called by who wants to buy a batch of tickets. It requires
-to pay enough cryptocurrency to buy exactly a batch of a
+to pay enough to buy exactly a batch of a
 positive number of tickets (line~\ref{lottery1:amount}).
 These tickets are bought for the last, most recent lottery round,
 ensuring that a fresh new last round is added to \<rounds> if its last
@@ -226,12 +226,12 @@ one-ticket sales as possible (up to $X$) and increase its chance of
 winning the round, by repeatedly calling \<drawWinner()> until a
 $\<numWinningTicket>\le X$ is drawn. Other players could be unaware of the bug and
 subsequently buy extra tickets without realizing that they have no chance to win and,
-by buying tickets, are only increasing the jackpot finally collected by the attacker.
+by doing so, are only increasing the jackpot finally collected by the attacker.
 This attack is worthwhile only if gas costs are low relative to the jackpot.
 Moreover, this attack could lead to a denial of service in \<drawWinner()>.
-Note that also \<rounds> (line~\ref{lottery1:rounds}) is unbounded,
-but it is not iterated,
-hence its unboundedness is not problematic and a precise analyzer is expected to
+Note that \<rounds> at line~\ref{lottery1:rounds} is unbounded
+but not iterated:
+its unboundedness is not problematic and a precise analyzer should
 issue no warning about \<rounds>.
 %
 \begin{figure}[t]

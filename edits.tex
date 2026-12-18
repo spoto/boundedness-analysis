@@ -52,9 +52,7 @@ Second, coverage is incomplete. Warnings are issued only at for ... in loops (De
   Note, moreover, that we never claimed to cope with all gas-related bugs, such implicit array iterations (see GovernMental) or
   index-based loops (that introduce the possibility of non-termination, which is an issue by itself,
   independently from the use of such loops to iterate containers).
-  We are very focused on the specific explicit
-  iteration on containers. Our language has not even index-based loops: they do not
-  pass silently, they just cannot be written.}
+  We are focused on explicit iteration on containers.}
 
 Third, the analysis depends on assumptions about external calls that the paper does not state. The receive rule keeps all bounds, which is justified only if a payment cannot call back into the contract (reentrancy). That holds in Takamaka, where receive is final, but not in Solidity, where a payment made with call runs the payee's code. Where it can, the recorded numeric bounds may be false, even if the list remains bounded. The fix would be to treat a payment like a call to any of the contract's public methods, since a reentrant callback might run any of them. The analysis would then forget the size bounds on every list those methods can grow. This has a cost: in Ponzi2 the cap of 100 on investors would be forgotten inside the payment loop, so the example would no longer verify.
 
@@ -131,7 +129,7 @@ The second is that the lottery attack in Section 2 is overstated. Being "sure to
   winning the round, by repeatedly calling \<drawWinner()> until a
   $\<numWinningTicket>\le X$ is drawn. Other players could be unaware of the bug and
   subsequently buy extra tickets without realizing that they have no chance to win and,
-  by buying tickets, are only increasing the jackpot finally collected by the attacker.
+  by doing so, are only increasing the jackpot finally collected by the attacker.
   This attack is worthwhile only if gas costs are low relative to the jackpot.
   Moreover, this attack could lead to a denial of service in \<drawWinner()>''.}
 
@@ -291,7 +289,8 @@ The evaluation shows that the prototype handles the motivating examples. It give
   in the Discussion section of the old submission and we have made that statement more clear now in this resubmission,
   in Sec.~\ref{sec:limitations}.
   Describing a (very traditional) creation-point
-  analysis would add three pages of theory to the paper, for a very old and well-known topic. We rather prefer to use
+  analysis would add three pages of theory to the paper and complicate many definitions,
+  for a very old and well-known topic. We rather prefer to use
   types to simplify the presentation. Switching to creation points is an orthogonal issue to the problem at hand.}
 
 The GASTAP comparison illustrates the difference between the two analysis objectives, but a symbolic gas bound alone says little about what a gas analysis could establish if given the relevant storage invariant.

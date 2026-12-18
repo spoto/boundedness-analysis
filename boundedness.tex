@@ -65,8 +65,8 @@ $\pi$ \emph{survives} the side-effect.
 \end{definition}
 %
 The intuition is that $\bot$ represents the empty set of concrete states and
-that \|bo| represents the set of all concrete states
-where $\pi_i$ holds a list whose length is at most $n_i$, for every $i=1,\ldots,k$.
+\|bo| the set of all concrete states
+where each $\pi_i$ holds a list whose length is at most $n_i$.
 %
 \begin{proposition}[Abstract Domain]\label{prop:abstract_domain}
   In terms of abstract interpretation, any $\|bo|\in\bo$ is an abstraction
@@ -109,7 +109,7 @@ Similarly, an assignment can sometimes improve a boundedness state.
 %
 \begin{definition}[Bounds Improvement and Assignment]\label{def:improvement}
   Given $\|bo|\in\bo$, the
-  \emph{improvement of \|bo| \wrt a comparison expression $\cop{\exp_1}{\exp_2}$}
+  \emph{improvement of \|bo| \wrt $\cop{\exp_1}{\exp_2}$}
   is $\bot$ if $\|bo|$ is $\bot$, otherwise it is
   \begin{align*}
     \|improve|(\|bo|,\copfull{\size{\pi}}{\le}{n})&=\|bo|\cup\{\size{\pi}\le n\}\\
@@ -210,11 +210,10 @@ In Fig.~\ref{fig:bo_derivations_commands}, the rule for method call
 works similarly, but considers the
 union of the side-effects of all targets of the call.
 Namely, in object-oriented languages, a method call may actually call a subset
-$\{C_1.m\cdots C_k.m\}$ of the redefinitions of its static target method.
-A sound overapproximation of $\{C_1.m\cdots C_k.m\}$
-can always be easily inferred statically as the set of \emph{all} possible
+$\{C_1.m\cdots C_k.m\}$ of the redefinitions of its static target method, soundly
+overapproximated by the set of \emph{all} possible
 redefinitions. More precise analyses exist~\cite{TipP00},
-but they are probably overkill for smart contracts, that very rarely redefine methods.
+but are probably overkill for smart contracts, that very rarely redefine methods.
 Note that we are assuming that there are no external calls to unknown classes,
 which is sensible since external calls lead to security attacks such as re-entrancy.
 The rule for assignment
@@ -237,40 +236,40 @@ The rule for \<require> tries to improve
 with information entailed by the required condition, that must hold or
 else the computation stops. The
 same for conditionals, that non-deterministically proceed
-to the \emph{then} branch if the condition holds and to the \emph{else} branch
-if its opposite holds. The rules for $\for{v}{\exp}{\com}$
+to both branches. The rules for $\for{v}{\exp}{\com}$
 non-deterministically enter the inner loop after evaluating $\exp$, or re-enter the
-loop without re-evaluation $\exp$ or, finally, exit the loop. That
-considers an over-approximation of the actual possible execution paths
+loop without re-evaluating $\exp$ or, finally, exit the loop. That
+is an over-approximation of the actual possible execution paths
 of that command, which is fine in abstract interpretation.
 
-The rules in Fig.~\ref{fig:bo_derivations_commands} have been given
-as a small step semantics in order to allow the computation of a
-boundedness state at each program point, through a
+Fig.~\ref{fig:bo_derivations_commands} define
+a small step semantics, to allow the computation of a
+boundedness state at each program point through a
 fixpoint that saturates all execution paths. Namely, the analysis records a boundedness
-state at each program point through a map $\beta$. Initially,
+state at each program point in a map $\beta$. Initially,
 $\beta(p)=\bot$ at every $p$.
-For each method with body $\com$ at program point $p_{\|start|}$, the analysis starts from $\pair{p_{\|start|}}{\varnothing}$
+For each method $m$ with body $\com$ at program point $p_{\|start|}$,
+the analysis starts from $\pair{p_{\|start|}}{\varnothing}$
 ($\varnothing$ is a worst-case assumption at the beginning
-of the method: nothing is known there about the size of the lists)
+of $m$: nothing is known there about the size of the lists)
 and computes all possible derivations from there.
 Whenever a configuration $\pair{p}{\|bo|}$ is reached, the analysis updates
 $\beta$ as $\beta(p):=\beta(p)\sqcup\|bo|$.
 If $\beta(p)$ changed, the derivation continues
-with $\beta(p)$. Otherwise, it stops. At the end,
+with $\beta(p)$, otherwise it stops. At the end,
 $\beta$ is the boundedness analysis.
-Formally, this means that the derivation rules in Fig.~\ref{fig:bo_derivations_commands}
+This means that the rules in Fig.~\ref{fig:bo_derivations_commands}
 work on configurations $\langle p,\|bo|,\beta\rangle$ rather than $\langle p,\|bo|\rangle$,
-all update $\beta(p)$ and check that $\beta(p)$ changed, or otherwise
-the rules are stuck. We do not formalize this here, for simplicity.
+all update $\beta(p)$ and check if $\beta(p)$ changed, or otherwise
+they are stuck. We do not formalize this here, for simplicity.
 
-The computation of the boundedness analysis $\beta$ can consider the methods in any order,
-being intraprocedural. However, we require to proceed by following, backwards, the strongly-connected
-components of the methods \wrt the calling relation (who calls whom). This allows us to improve
+The computation of $\beta$ can consider the methods in any order,
+being intraprocedural. But we require it to proceed by following, backwards, the strongly-connected
+components of the methods \wrt the calling relation (who calls whom). This lets us improve
 the approximation of the call to constructors with
 a limited form of interprocedural analysis, by
 propagating the approximation at the end of the constructors into the caller, upon renaming. Namely, the
-$\|assign|$ function from Def.~\ref{def:improvement} considers a further case now, that transfers
+$\|assign|$ from Def.~\ref{def:improvement} receives a further case now, that transfers
 constraints on paths rooted at \<this>:
 %
 \[

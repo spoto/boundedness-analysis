@@ -17,9 +17,9 @@ Sadly, we did not manage to follow the instructions to install MadMax,
 that require to install and compile many other dependencies from their source code,
 recursively. We asked for the help of MadMax's authors, who
 suggested to let an IA tool
-do that. We used ChatGPT Luna: it ``corrected'' and patched the source code
-of MadMax in a few places and finally managed to compile it and run it on
-our examples. The  \textsf{UnboundedMassOp} checker issued a warning in \<Ponzi1>, correctly,
+do that. We used ChatGPT Luna: it \emph{corrected} and patched the source code
+of MadMax in a few places and finally managed to compile it and run it.
+The  \textsf{UnboundedMassOp} checker issued a warning in \<Ponzi1>, correctly,
 but also in \<Ponzi2>, which is a false alarm; it did not issue any warning in \<Lottery1>, unsoundly,
 nor in \<Lottery1>, correctly. That is, it showed both imprecision and unsoundness in our examples.
 %Still, we cannot take full responsibility of such results, since we do not have full understanding
@@ -48,8 +48,8 @@ nothing can be concluded about the boundedness of the loop
 at line~\ref{lottery1:iteration} in \<Lottery1> (Fig.~\ref{fig:lottery1})
 and in \<Lottery2>, while
 we know that it is bounded in \<Lottery2> and unbounded in \<Lottery1>.
-The authors of GASTAP have kindly updated their tool to the latest version for us,
+The authors of GASTAP have kindly updated their tool to a newer version for us,
 but the results became worse (similar for \<Ponzi1>, while \emph{No upper bound could be inferred (uberror)}
 for the other three contracts).
-Again, this just shows that inference of gas costs and boundedness analysis
-have an intersection, but are different problems that expect different solutions.
+%Again, this just shows that inference of gas costs and boundedness analysis
+%have an intersection, but are different problems that expect different solutions.
