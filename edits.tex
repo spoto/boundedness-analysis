@@ -28,7 +28,7 @@ is the removal of the soundness claim, that currently remains unproved, and
 the addition of experiments with MadMax to Sec.~\ref{sec:implementation}.
 
 Concerning the previously missing and now added analyses with MadMax, the reason for
-their absence was that the compilation of MadMax to run the experiments went beyond
+their absence was that the compilation of MadMax to run the experiments was beyond
 our technical capabilities:
 for this resubmission,
 we had to recur to ChatGPT, that fixed and patched the code in many places before finally managing
@@ -39,7 +39,7 @@ authors of MadMax when we asked them for help.}
 
 My reservations fall into four main concerns and two lesser points. First, the paper claims more than it shows. Section 6 calls the analysis sound, yet it lists the concrete semantics and the correctness proof as future work. The many definitions therefore specify an algorithm without establishing that it is correct, apart from a proof that the analysis always terminates.
 
-\boxedreply{We have removed the reference to the sound analysis and added soundness in Sec.~\ref{sec:discussion} as a limitation to fix in future work. Still, the use of the abstract interpretation methodology gives us good expectations about the correctness of the analysis. The comparison of our analysis with a tool such as MadMax, added in this resubmission, shows that MadMax yields
+\boxedreply{We have removed the reference to the sound analysis and added soundness in Sec.~\ref{sec:limitations} as a limitation to fix in future work. Still, the use of the abstract interpretation methodology gives us good expectations about the correctness of the analysis. The comparison of our analysis with a tool such as MadMax, added in this resubmission, shows that MadMax yields
 imprecise and unsound results even on the simple examples in our paper, where our analysis yields perfect answers instead.}
 
 Second, coverage is incomplete. Warnings are issued only at for ... in loops (Definition 11), so an index-based while loop over an unbounded list passes silently. This matters because Solidity offers only index-based loops. Implicit iteration is missed as well, such as the storage array reset that caused the GovernMental failure in 2016.
@@ -48,10 +48,10 @@ Second, coverage is incomplete. Warnings are issued only at for ... in loops (De
   language in the paper, a kernel of Takamaka, not Solidity. Consequently, we have also clarified now
   in the introduction that we only deal with
   explicitly iterated containers (without index-based loops).
-  We have also added that as a limitation in Sec.~\ref{sec:discussion}.
+  We have also added that as a limitation in Sec.~\ref{sec:limitations}.
   Note, moreover, that we never claimed to cope with all gas-related bugs, such implicit array iterations (see GovernMental) or
   index-based loops (that introduce the possibility of non-termination, which is an issue by itself,
-  independently from the use of such loops for iterating containers).
+  independently from the use of such loops to iterate containers).
   We are very focused on the specific explicit
   iteration on containers. Our language has not even index-based loops: they do not
   pass silently, they just cannot be written.}
@@ -66,16 +66,22 @@ Ordinary calls, however, have a weakness of their own. When a contract calls a m
   the receive primitive is not a call
   that can be redefined but a built-in of the language. Other external calls do not exist in our language,
   since the semantics explicitly assumes
-  that the set of targets of a call is well-known statically (see rule for call in Fig.~\ref{fig:bo_derivations_commands}).
+  that the set of targets of a call is statically well-known (see rule for call in Fig.~\ref{fig:bo_derivations_commands}).
   We have clarified this in Sec~\ref{sec:boundedness} now: ``Note that we are assuming
   that there are no external calls to unknown classes,
-  which is sensible since external calls leads to security attacks such as re-entrancy''.
-  We added this consideration also among the limitations in Sec.~\ref{sec:discussion}.
+  which is sensible since external calls lead to security attacks such as re-entrancy''.
+  We added this consideration also among the limitations in Sec.~\ref{sec:limitations}.
   This ban of external calls
   might look extreme, but consider that any external call immediately translates into an attack surface, with
-  reentrancy being just the most well-known example. Even in Solidity, external calls are highly deprecated and avoided,
+  reentrancy being just the most well-known example. Moreover, banning external calls still allows contracts
+  to deal with external objects, or objects of a contract deployed later, as long as the former
+  don't call the non-\<final> methods of the latter.
+  Even in Solidity, external calls are highly deprecated and avoided,
   with the necessary exception of calls to \<receive()>, that are anyway constrained inside the sandbox of the
-  withdrawal pattern.}
+  withdrawal pattern. Also other tools,
+  declared and considered sound, such as GASTAP, do ban external calls: see the upper bound
+  on the gas consumption of \<Ponzi1> computed by GASTAP in Sec.~\ref{sec:implementation}, which makes it clear that GASTAP
+  considered the call to \<receive()> as $O(1)$ \wrt gas consumption.}
 
 Fourth, the paper does not engage with related work. Section 5 says the authors know of no other boundedness analysis. MadMax [7] is cited but not compared, although it detects unbounded iteration over storage that users can grow and was evaluated on all deployed Ethereum contracts.
 
@@ -92,11 +98,12 @@ For example, if Ponzi2 also kept an unbounded but never iterated list of donors,
 the loop over the capped investors list would be flagged.
 
 \boxedreply{True, but static analyses overcome such well-known limit by distinguishing data structures (here, lists)
-  by their (different) creation point. This was already stated in Sec.~\ref{sec:discussion}. We made it clearer now
-  in this resubmission, in these
+  by their (different) creation point. This was already stated in the discussion section of the older submission.
+  We made it clearer now in Sec.~\ref{sec:limitations} of this resubmission, in these
   terms:  ``In static analysis, this is traditionally overcome by identifying
-  lists more precisely, for instance, by a creation point analysis. Since this is a traditional
-  approach, this paper uses a simpler type-based distinction, which reduces
+  lists more precisely, for instance, by a creation point analysis.
+  Since this is a traditional approach,
+  a simpler type-based distinction is used here, to reduce
   the complexity of the presentation''}.
 
 The evaluation consists of four toy contracts
@@ -118,20 +125,20 @@ with no false-positive data.
 
 The second is that the lottery attack in Section 2 is overstated. Being "sure to win" requires retryable randomness, control of the earliest sales, as many as one transaction's gas can scan, and gas costs that are low relative to the ticket price. Denial of service is the more robust consequence of the bug.
 
-\boxedreply{We have tuned down the description of the attack. It now says: ``an attacker
-  might flood a new round with as many as possible
-  one-ticket sales (up to $X$) and increase its chances of
+\boxedreply{We have tuned down the description of the attack. It now says:
+  ``an attacker might flood a new round with as many
+  one-ticket sales as possible (up to $X$) and increase its chance of
   winning the round, by repeatedly calling \<drawWinner()> until a
   $\<numWinningTicket>\le X$ is drawn. Other players could be unaware of the bug and
   subsequently buy extra tickets without realizing that they have no chance to win and,
   by buying tickets, are only increasing the jackpot finally collected by the attacker.
   This attack is worthwhile only if gas costs are low relative to the jackpot.
-  Moreover, this attack could lead to a denial of service in \<drawWinner()>.''}
+  Moreover, this attack could lead to a denial of service in \<drawWinner()>''.}
 
 The topic is interesting and suits a workshop. The weaknesses lie in the claims rather than the idea, and they can be fixed in the final version. I therefore recommend acceptance, provided the authors address the first four concerns above: state the intended soundness property as a conjecture and remove the claim in Section 6; state the scope and assumptions it depends on;
 
-\boxedreply{We have removed the soundness claim and left it as a conjecture. We have expanded the limitations
-list in Sec.~\ref{sec:discussion}.}
+\boxedreply{We have removed the soundness claim and left it as a conjecture. We have provided a limitations
+list in Sec.~\ref{sec:limitations}.}
 
 \noindent
 and drop the novelty claim or reconcile it with MadMax [7]. The last two concerns are recommendations for an extended version.
@@ -157,23 +164,28 @@ I would also ask the authors the following questions:
   \boxedreply{The Solidity translations use index-based loops since that is the only way for iterating collections in Solidity.
     If the prototype language were expanded with index-based loops (currently, they cannot be written),
     our analysis would not flag them, since it is targetted to explicit iterations. We have added that to the
-    limitations reported in Sec.~\ref{sec:discussion}.
+    limitations reported in Sec.~\ref{sec:limitations}.
   }
 \item What does MadMax report on the four examples?
-  \boxedreply{MadMax reports both imprecise and unsound results. See comment above about MadMax.}
+  \boxedreply{MadMax reports both imprecise and unsound results. See the comment above about MadMax and the
+  paragraph added to Sec.~\ref{sec:implementation}.}
 \item Why not target Solidity directly, and what would index loops and payment callbacks require?
   \boxedreply{Our goal is to finally apply the analysis to Hotmoka. Moreover, Solidity has a much weaker type system
     than our prototype language. For instance, one can write \texttt{List<Contract>} in our language while Solidity
   typically uses \texttt{address[]}. Parameter types and casts in Solidity are just decorations and synonym of
   \<address> and can be violated at run-time without any exception.
-  This limits the possibility of exploiting types during the analysis.}
+  This limits the possibility of exploiting types during the analysis.
+  Index loops would require to reason on progress and termination of the loops, a very complex issue
+  since such loops can be written in infinite different ways. Theory and tools exist,
+  but they do not match the problem of unbounded containers (see the results
+  obtained with GASTAP in Sec.~\ref{sec:implementation}).}
 \end{enumerate}
 
 \subsection*{Reviewer~2}
 
 The authors intend the algorithm to be sound (though have not yet proven so). The authors claim that soundness differentiates this work from previous work (MadMax).
 
-\boxedreply{We have removed the reference to the sound analysis and added soundness in Sec.~\ref{sec:discussion} as a limitation to fix in future work. Still, the use of the abstract interpretation methodology gives us good expectations about the correctness of the analysis. The comparison of our analysis with a tool such as MadMax, added in this resubmission, shows that MadMax yields
+\boxedreply{We have removed the reference to the sound analysis and added soundness in Sec.~\ref{sec:limitations} as a limitation to fix in future work. Still, the use of the abstract interpretation methodology gives us good expectations about the correctness of the analysis. The comparison of our analysis with a tool such as MadMax, added in this resubmission, shows that MadMax yields
 imprecise and unsound results even on the simple examples in our paper, where our analysis yields perfect answers instead.}
 
 I think the main weakness of this work is the lack of empirical experiments on existing smart contract code.
@@ -188,7 +200,8 @@ Experiments would show which improvements can be the most beneficial. My sense i
 
 The proposed algorithm has some approximations that can be made more precise (for example, after assignments the algorithm forgets abstract interpretation about the assigned variable).
 
-\boxedreply{We do not understand this exactly and do not know to which line and page is the reviewer referring here.
+\boxedreply{We do not understand exactly what the reviewer is pointing at
+  and do not know to which line and page is the reviewer referring here.
   We can suppose that this might be Def.~\ref{def:invalidation} or Def.~\ref{def:improvement}. We added the following sentence
   to the paper there, in order to clarify that there is no loss of precision, at least not there: `` This does not mean that
   the approximation of a variable $v$ is lost if assigned:
@@ -210,23 +223,24 @@ I'm mostly a weak reject as the result is fun, but it is not super-significant a
 I was puzzled by conclusion section, though, which in the first paragraph claims "We provided a sound static boundedness analysis based on abstract interpretation" and then in the last paragraph of the section claims "We expect our analysis to be sound, as typical with abstract interpretation, but we still miss a concrete semantics and a proof of correctness for the abstract
 operations (Fig. 7), that remain as future work". I am not an expert of this area (as indicated by low confidence score), but my understanding is that soundness is actually not proved anywhere in the text. The only part of the main text that might be attempting it, Proposition 1, does not seem to be doing it.
 
-\boxedreply{We have removed the reference to the sound analysis and added soundness in Sec.~\ref{sec:discussion} as a limitation to fix in future work. Still, the use of the abstract interpretation methodology gives us good expectations about the correctness of the analysis.}
+\boxedreply{We have removed the reference to the sound analysis and added soundness in Sec.~\ref{sec:limitations} as a limitation to fix in future work. Still, the use of the abstract interpretation methodology gives us good expectations about the correctness of the analysis.}
 
 \subsection*{Reviewer~5}
 
 \begin{enumerate}
 \item The formalization is not sufficiently precise (for example, the concrete semantics of the smart contract language is not defined); The soundness claim is not supported by a correctness result (no statement and no proof).
-  \boxedreply{We have removed the reference to the sound analysis and added soundness in Sec.~\ref{sec:discussion} (and the missing concrete semantics, which is its root cause) as a limitation to fix in future work. Still, the use of the abstract interpretation methodology gives us good expectations about the correctness of the analysis. The comparison of our analysis with a tool such as MadMax, added in this resubmission, shows that MadMax yields
+  \boxedreply{We have removed the reference to the sound analysis and added soundness in Sec.~\ref{sec:limitations} (and the missing concrete semantics, which is its root cause) as a limitation to fix in future work. Still, the use of the abstract interpretation methodology gives us good expectations about the correctness of the analysis. The comparison of our analysis with a tool such as MadMax, added in this resubmission, shows that MadMax yields
 imprecise and unsound results even on the simple examples in our paper, where our analysis yields perfect answers instead.}
 \item Grouping lists by element type can make warnings depend on unrelated lists.
 
   \boxedreply{True, but static analyses overcome such well-known
     limit by distinguishing data structures (here, lists)
-  by their (different) creation point. This was already stated in Sec.~\ref{sec:discussion}. We made it clearer now
-  in this resubmission, in these
+  by their (different) creation point. This was already stated in the Discussion section of the old
+  submission. We made it clearer now in this resubmission, in these
   terms:  ``In static analysis, this is traditionally overcome by identifying
-  lists more precisely, for instance, by a creation point analysis. Since this is a traditional
-  approach, this paper uses a simpler type-based distinction, which reduces
+  lists more precisely, for instance, by a creation point analysis.
+  Since this is a traditional
+  approach, a simpler type-based distinction is used here, to reduce
   the complexity of the presentation''}.
 
 \item The evaluation is limited to two examples and their repairs, and the comparison with GASTAP is inconclusive.
@@ -244,14 +258,14 @@ imprecise and unsound results even on the simple examples in our paper, where ou
   that shows that that tool, even on our limited two examples, yields imprecise and unsound results.}
   
 \item The link to the public anonymized github repository seems to be broken.
-  \boxedreply{That link has been disabled since access to it (and files, comments, copyrights)
+  \boxedreply{That link has been disabled since access to it (and files, comments, copyrights found there)
     would immediately show our identities,
     while papers submitted at WTSC must be anonymized. It will be enabled for the camera-ready version.}
 \end{enumerate}
 
 The problem of establishing boundedness of the data structures used in smart contracts is relatively unexplored, even though historical examples of contracts with this vulnerability have been documented in literature. I find the problem well illustrated. In particular, the lottery example is effective, since it shows that the list of rounds can grow indefinitely while the size of the list traversed during a draw remains bounded. That said, even a finite bound could still exceed the transaction gas limit, so the guarantees offered by the analysis should be stated precisely.
 
-\boxedreply{The guarantee is the same as that of MadMax. We have added the following sentence to the introduction, in this
+\boxedreply{The guarantee is the same provided by MadMax. We have added the following sentence to the introduction, in this
 resubmission: ``The guarantee of such an analysis is exactly the same of the \textsf{UnboundedMassOp}
 checker of MadMax~\cite{GrechKJBSS18}: in the absence of a warning, there are no
 iterations over containers that can grow arbitrarily through calls to a public function.
@@ -260,7 +274,7 @@ specific code executed in the loop and on the specific blockchain at hand.''}
 
 A primary concern is soundness of the analysis. Section 6 describes the analysis as sound, but later leaves the concrete semantics and correctness proof to future work.
 
-\boxedreply{We have removed the reference to the sound analysis and added soundness in Sec.~\ref{sec:discussion} as a limitation to fix in future work. Still, the use of the abstract interpretation methodology gives us good expectations about the correctness of the analysis.}
+\boxedreply{We have removed the reference to the sound analysis and added soundness in Sec.~\ref{sec:limitations} as a limitation to fix in future work. Still, the use of the abstract interpretation methodology gives us good expectations about the correctness of the analysis.}
 
 The main result I would expect is that the absence of a warning implies a uniform bound over all reachable states under arbitrary sequences of calls. Given the absence of such a theoretical result, I think that it would be better to relegate the formal definitions to the appendix, summarizing their key intuitions in the main text of the paper, and devote more space to expand the experimental validation and discuss limitations of the approach.
 
@@ -274,7 +288,8 @@ The main result I would expect is that the absence of a warning implies a unifor
 The evaluation shows that the prototype handles the motivating examples. It gives little indication of how often the type-based approximation would produce false alarms in practice.
 
 \boxedreply{A real implementation would distinguish containers by creation point, not by their type. This was stated
-  in Sec.~\ref{sec:discussion} and we have made that statement more clear now in this resubmission.
+  in the Discussion section of the old submission and we have made that statement more clear now in this resubmission,
+  in Sec.~\ref{sec:limitations}.
   Describing a (very traditional) creation-point
   analysis would add three pages of theory to the paper, for a very old and well-known topic. We rather prefer to use
   types to simplify the presentation. Switching to creation points is an orthogonal issue to the problem at hand.}
@@ -286,6 +301,6 @@ results even on the small examples in our paper, while our tool provides the exa
 
 Overall, I would encourage the authors to revise the paper and resubmit it in the next round. A broader evaluation and a clear discussion of the limitations of the analysis would address my main concerns. A formal soundness proof can be left for future work.
 
-\boxedreply{Beyond clarifications and experiments with MadMax, we have expanded
-  Sec.~\ref{sec:discussion} with a list of limitations, also taking into accounts
-  the comments by the other reviewers.}
+\boxedreply{Beyond clarifications and experiments with MadMax, we have provided a list of limitations in
+  Sec.~\ref{sec:limitations}, taking into accounts
+  the comments by the other reviewers as well.}

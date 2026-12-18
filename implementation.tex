@@ -1,34 +1,33 @@
 \section{Implementation and Comparison}\label{sec:implementation}
 %
 Our Java implementation of the boundedness analysis is
-freely available, with instructions online\footnote{\url{https://github.com/...anonymous.../boundedness-analysis/tree/wtsc27/README.md}}
+freely available, with instructions online\footnote{\url{https://github.com/...anonymous.../README.md}}
 to run and verify
 the experiments in this paper. It issues a warning in \<Ponzi1> and \<Lottery1>
 and none in \<Ponzi2> and \<Lottery2>, as expected.
 
-It is possible to compare our results with those obtained with the \textsf{UnboundedMassOp}
+Let us compare these results with those obtained with the \textsf{UnboundedMassOp}
 checker of MadMax~\cite{GrechKJBSS18}, that identifies iterations over arrays that can grow arbitrarily
-through calls to a public function, in Solidity code. In that direction, the first step has been to translate
-our examples in Solidity\footnote{\url{https://github.com/...anonymous.../boundedness-analysis/tree/wtsc27/contracts}}.
+through calls to a public function, in Solidity. Therefore, the first step has been to translate
+our examples in Solidity\footnote{\url{https://github.com/...anonymous.../contracts}}.
 Since Solidity has no \<removeFirst()> method, the translation
 of \<Ponzi2> (Fig.~\ref{fig:ponzi2})
 uses an extra variable \<start> to refer to the valid portion of \<investors>.
 Sadly, we did not manage to follow the instructions to install MadMax,
 that require to install and compile many other dependencies from their source code,
-recursively. We asked for the help of MadMax's authors, who acknowledged the difficulty
-in compiling an old tool such as MadMax and kindly suggested to let an IA tool
+recursively. We asked for the help of MadMax's authors, who
+suggested to let an IA tool
 do that. We used ChatGPT Luna: it ``corrected'' and patched the source code
 of MadMax in a few places and finally managed to compile it and run it on
 our examples. The  \textsf{UnboundedMassOp} checker issued a warning in \<Ponzi1>, correctly,
 but also in \<Ponzi2>, which is a false alarm; it did not issue any warning in \<Lottery1>, unsoundly,
 nor in \<Lottery1>, correctly. That is, it showed both imprecision and unsoundness in our examples.
-Still, we cannot take full responsibility of such results, since we do not have full understanding
-and control of what ChatGPT did.
+%Still, we cannot take full responsibility of such results, since we do not have full understanding
+%and control of what ChatGPT did.
 
 We also ran GASTAP (the gas cost inference engine of
-GASOL~\cite{AlbertCGRR20}) on the Solidity version of our examples. It is
-available as a stand-alone
-tool accessible through a web interface\footnote{\url{https://costa.fdi.ucm.es/gastap/}}.
+GASOL~\cite{AlbertCGRR20}) on the Solidity version of our examples. GASTAP
+is accessible through a web interface\footnote{\url{https://costa.fdi.ucm.es/gastap/}}.
 Boundedness and gas cost analysis~\cite{AlbertAGP11} of smart contracts~\cite{PerezKLMH20}
 are different but have an intersection:
 if a method has constant gas cost, all iterations inside it must be bounded.
@@ -53,4 +52,4 @@ The authors of GASTAP have kindly updated their tool to the latest version for u
 but the results became worse (similar for \<Ponzi1>, while \emph{No upper bound could be inferred (uberror)}
 for the other three contracts).
 Again, this just shows that inference of gas costs and boundedness analysis
-have an intersection, but they are different problems that expect different solutions.
+have an intersection, but are different problems that expect different solutions.

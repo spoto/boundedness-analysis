@@ -1,0 +1,25 @@
+\section{Limitations}\label{sec:limitations}
+%
+Our work has limitations and threats to validity:
+%
+\begin{itemize}
+\item a concrete semantics and a formal correctness proof are still missing;
+  we expect our analysis to be sound,
+  as it is derived with the abstract interpretation methodology, but a proof is eventually needed;
+\item our side-effect analysis
+  distinguishes lists by their elements' type, which might be too weak:
+  the analysis cannot distinguish two lists with elements of the same type and
+  would mark both as unbounded when either is unbounded.
+  In static analysis, this is traditionally overcome by identifying
+  lists more precisely, for instance, by a creation point analysis,
+  a concretization of class analysis~\cite{TipP00}. Since this is a traditional
+  approach, a simpler type-based distinction is used here, to reduce
+  the complexity of the presentation;
+\item our analysis targets explicit iterations on collections, not index-based loops;
+  its extension to such loops is non-trivial;
+\item our language does not allow external calls: payments use a non-redefinable built-in
+  command (\<receive>) and calls have a statically-known finite set of targets
+  (Fig.~\ref{fig:bo_derivations_commands}). This might look extreme, but consider
+  that each external call is an attack surface and such calls are highly deprecated in
+  smart contracts.
+\end{itemize}

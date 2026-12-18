@@ -38,7 +38,9 @@ iterated. Otherwise, the gas cost of the iteration might be arbitrarily large,
 even larger than the maximum allowed for a single smart contract transaction.
 If that happens, the iteration fails for gas exhaustion, which might block
 some contract functionality and, in some case,
-even lock money in the contract. This paper defines
+lock money in the contract, an instance of an
+\emph{out-of-gas vulnerability}~\cite{AlbertGRS19}.
+This paper defines
 a static analysis that infers, automatically,
 a maximal size for explicitly iterated containers (without index-based loops),
 valid for all possible ways of calling the smart contract API.
@@ -112,4 +114,4 @@ Sec.~\ref{sec:syntax} presents the syntax of a minimalistic language for smart c
 Sec.~\ref{sec:boundedness} defines the actual boundedness analysis.
 Sec.~\ref{sec:implementation} reports the results
 with our prototype implementation.
-Sec.~\ref{sec:discussion} discusses related work and concludes.
+Sec.~\ref{sec:limitations} discusses limitations of our work.

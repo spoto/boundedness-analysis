@@ -216,7 +216,7 @@ can always be easily inferred statically as the set of \emph{all} possible
 redefinitions. More precise analyses exist~\cite{TipP00},
 but they are probably overkill for smart contracts, that very rarely redefine methods.
 Note that we are assuming that there are no external calls to unknown classes,
-which is sensible since external calls leads to security attacks such as re-entrancy.
+which is sensible since external calls lead to security attacks such as re-entrancy.
 The rule for assignment
 updates the boundedness approximation with the effects of the assignment
 (Def.~\ref{def:improvement}). The rule for \<push>
